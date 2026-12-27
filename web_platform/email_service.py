@@ -87,8 +87,9 @@ class EmailService:
             timeout=15,
             allow_redirects=True,
         )
-        if not r.ok:
-            raise RuntimeError(f"Email Webhook HTTP {r.status_code}: {r.text[:200]}")
+        body = (r.text or "").strip()
+        if not r.ok or body != "OK":
+            raise RuntimeError(f"Email Webhook HTTP {r.status_code}: {body[:200]}")
 
     def _send_smtp_sync(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
         msg = EmailMessage()
