@@ -945,10 +945,8 @@ class PlatformApp:
             mfa_verified = False
             set_trusted_cookie_uid: Optional[str] = None
 
-            # MFA check for Super Admin:
-            # - On Desktop app (`client_type == "DESKTOP"`): Owner logs in directly with Email + Password once account is ACTIVE.
-            # - On Web Admin Portal (`client_type == "WEB"`): Requires MFA on untrusted browsers, then sets 365-day `qs_trusted_admin` cookie.
-            if user.mfa_enabled or "SUPER_ADMIN" in roles:
+            # MFA check: enforced whenever user.mfa_enabled is True (skipped on Desktop or trusted browser cookie)
+            if user.mfa_enabled:
                 if not user.mfa_secret_enc:
                     return _json_error("Tài khoản Super Admin chưa cấu hình MFA phía server.", 403, "MFA_NOT_CONFIGURED")
                 trusted_cookie = request.cookies.get("qs_trusted_admin")
