@@ -14,6 +14,7 @@ import io
 import json
 import logging
 import re
+import secrets
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -136,6 +137,7 @@ class PlatformApp:
             autoescape=jinja2.select_autoescape(["html", "xml"]),
         )
         self.jinja.filters["fmt_size"] = fmt_size
+        self._register_otps: Dict[str, Dict[str, Any]] = {}
 
     def _render(self, template_name: str, **ctx) -> web.Response:
         tmpl = self.jinja.get_template(template_name)
@@ -575,12 +577,61 @@ class PlatformApp:
     # =========================================================================
     # AUTHENTICATION, EMAIL VERIFICATION, MFA & SESSIONS API
     # =========================================================================
+    DISPOSABLE_EMAIL_DOMAINS = {
+        "10minutemail.com", "10minutemail.net", "tempmail.com", "temp-mail.org", "temp-mail.io",
+        "guerrillamail.com", "guerrillamail.net", "guerrillamail.org", "sharklasers.com",
+        "mailinator.com", "yopmail.com", "yopmail.fr", "trashmail.com", "trashmail.me",
+        "getnada.com", "dispostable.com", "fakeinbox.com", "maildrop.cc", "mohmal.com",
+        "mintemail.com", "throwawaymail.com", "emailondeck.com", "moakt.com", "mailnesia.com",
+        "spamgourmet.com", "mytemp.email", "tmpmail.org", "tmpmail.net", "dropmail.me",
+    }
+
+    def _is_disposable_email(self, email: str) -> bool:
+        domain = email.rsplit("@", 1)[-1].lower().strip()
+        if domain in self.DISPOSABLE_EMAIL_DOMAINS:
+            return True
+        if any(domain.endswith("." + d) for d in self.DISPOSABLE_EMAIL_DOMAINS):
+            return True
+        return False
+
+    async def api_send_register_otp(self, request: web.Request) -> web.Response:
+        try:
+            body = await request.json()
+        except Exception:
+            return _json_error("Dữ liệu JSON không hợp lệ.")
+        try:
+            email = validate_email(body.get("email", ""))
+        except ValueError as ve:
+            return _json_error(str(ve))
+        if self._is_disposable_email(email):
+            return _json_error(
+                "Không cho phép dùng email ảo / email tạm thời. Vui lòng nhập Gmail hoặc Email công việc chính chủ của bạn.",
+                400,
+                "DISPOSABLE_EMAIL_BLOCKED",
+            )
+        with self.SessionLocal() as db:
+            if db.query(User).filter_by(email=email).first():
+                return _json_error("Email này đã được đăng ký trong hệ thống.", 409, "EMAIL_EXISTS")
+
+        otp_code = f"{secrets.randbelow(900000) + 100000}"
+        self._register_otps[email] = {
+            "hash": sha256_token(otp_code),
+            "expires_at": utcnow() + datetime.timedelta(minutes=10),
+            "attempts": 0,
+        }
+        res = await self.email.send_register_otp_email(email, otp_code)
+        if res.get("status") == "FAILED":
+            return _json_error("Không thể gửi mã OTP tới địa chỉ email này. Vui lòng kiểm tra lại đúng Gmail chính chủ.", 502)
+        out: Dict[str, Any] = {
+            "ok": True,
+            "message": f"Đã gửi mã xác thực 6 số (OTP) vào hộp thư {email}. Vui lòng mở Gmail của bạn để lấy mã (hiệu lực 10 phút).",
+        }
+        if not self.email.smtp_configured and self.settings.env != "production":
+            out["dev_otp_code"] = otp_code
+        return web.json_response(out)
+
     async def api_register(self, request: web.Request) -> web.Response:
         ip = _client_ip(request)
-        ok_rl, retry = self.rate_limiter.check(f"reg:{ip}", 10, 300)
-        if not ok_rl:
-            return _json_error(f"Quá nhiều yêu cầu đăng ký. Thử lại sau {retry} giây.", 429, "RATE_LIMITED")
-
         try:
             body = await request.json()
         except Exception:
@@ -592,6 +643,8 @@ class PlatformApp:
         confirm_password = str(body.get("confirm_password") or password)
         organization = str(body.get("organization") or "").strip()[:180]
         phone = str(body.get("phone") or "").strip()[:36]
+        otp_code = str(body.get("otp_code") or "").strip()
+        require_otp = bool(body.get("require_otp", False))
 
         if len(full_name) < 2:
             return _json_error("Vui lòng nhập Họ và tên hợp lệ.")
@@ -600,8 +653,36 @@ class PlatformApp:
             validate_password_strength(password)
         except ValueError as ve:
             return _json_error(str(ve))
+        if self._is_disposable_email(email):
+            return _json_error(
+                "Không cho phép sử dụng email ảo / email tạm thời. Vui lòng dùng Gmail chính chủ của bạn.",
+                400,
+                "DISPOSABLE_EMAIL_BLOCKED",
+            )
         if password != confirm_password:
             return _json_error("Mật khẩu nhập lại không khớp.")
+
+        otp_verified = False
+        if require_otp or otp_code:
+            rec = self._register_otps.get(email)
+            if not rec or rec["expires_at"] < utcnow():
+                return _json_error(
+                    "Chưa có mã OTP hợp lệ hoặc mã đã hết hạn. Vui lòng nhấn 'Gửi mã OTP' và nhập đúng mã 6 số trong Gmail chính chủ của bạn.",
+                    400,
+                    "OTP_EXPIRED",
+                )
+            if rec["attempts"] >= 5:
+                self._register_otps.pop(email, None)
+                return _json_error("Bạn đã nhập sai mã OTP quá 5 lần. Vui lòng yêu cầu gửi lại mã mới.", 400, "OTP_LOCKED")
+            if not otp_code or sha256_token(otp_code) != rec["hash"]:
+                rec["attempts"] += 1
+                return _json_error(
+                    "Mã xác thực OTP 6 số không chính xác. Bạn bắt buộc phải dùng Gmail chính chủ để nhận mã.",
+                    400,
+                    "INVALID_OTP",
+                )
+            self._register_otps.pop(email, None)
+            otp_verified = True
 
         with self.SessionLocal() as db:
             if db.query(User).filter_by(email=email).first():
@@ -614,7 +695,8 @@ class PlatformApp:
                 password_hash=hash_password(password),
                 organization=organization,
                 phone=phone,
-                status="PENDING_EMAIL",
+                status="PENDING_APPROVAL" if otp_verified else "PENDING_EMAIL",
+                email_verified_at=utcnow() if otp_verified else None,
                 max_devices=default_max_dev,
             )
             db.add(user)
@@ -625,31 +707,44 @@ class PlatformApp:
                 db.add(UserRole(user_id=user.id, role_id=role_user.id, assigned_by="SELF_REGISTER"))
 
             raw_tok = generate_secure_token(32)
-            ev = EmailVerification(
-                user_id=user.id,
-                token_hash=sha256_token(raw_tok),
-                purpose="VERIFY_EMAIL",
-                expires_at=utcnow() + datetime.timedelta(hours=self.settings.email_verify_ttl_hours),
+            if not otp_verified:
+                ev = EmailVerification(
+                    user_id=user.id,
+                    token_hash=sha256_token(raw_tok),
+                    purpose="VERIFY_EMAIL",
+                    expires_at=utcnow() + datetime.timedelta(hours=self.settings.email_verify_ttl_hours),
+                )
+                db.add(ev)
+            write_audit_log(
+                db, "USER_REGISTER", user.id, email, "user", user.id, "SUCCESS", ip,
+                {"org": organization, "otp_verified": otp_verified},
             )
-            db.add(ev)
-            write_audit_log(db, "USER_REGISTER", user.id, email, "user", user.id, "SUCCESS", ip, {"org": organization})
             admin_email = self._get_owner_admin_email(db)
             app_url = rej_url = app_tok = rej_tok = None
             if admin_email and admin_email != email:
                 app_url, rej_url, app_tok, rej_tok = self._issue_admin_email_action_links(db, user.id)
             db.commit()
 
-        verify_url = f"{self.settings.public_base_url}/verify-email?token={raw_tok}"
-        email_res = await self.email.send_verification_email(email, full_name, verify_url)
+        email_res: Dict[str, Any] = {"mode": "OTP_VERIFIED"}
+        if not otp_verified:
+            verify_url = f"{self.settings.public_base_url}/verify-email?token={raw_tok}"
+            email_res = await self.email.send_verification_email(email, full_name, verify_url)
+        else:
+            await self.email.send_email_verified_pending_approval(email, full_name)
         if admin_email and app_url and rej_url:
             await self.email.send_admin_new_user_approval_email(
-                admin_email, full_name, email, organization, phone, app_url, rej_url, stage_label="đăng ký mới"
+                admin_email, full_name, email, organization, phone, app_url, rej_url,
+                stage_label="đã xác minh Gmail chính chủ (OTP)" if otp_verified else "đăng ký mới",
             )
         resp_data: Dict[str, Any] = {
             "ok": True,
             "user_id": user.id,
-            "status": "PENDING_EMAIL",
-            "message": "Đăng ký thành công. Vui lòng kiểm tra email để xác thực tài khoản.",
+            "status": "PENDING_APPROVAL" if otp_verified else "PENDING_EMAIL",
+            "message": (
+                "Xác minh Gmail chính chủ thành công! Yêu cầu đăng ký đã được gửi tới Quản trị viên để phê duyệt."
+                if otp_verified
+                else "Đăng ký thành công. Vui lòng kiểm tra email để xác thực tài khoản."
+            ),
             "email_delivery": email_res.get("mode"),
         }
         # Only expose dev tokens when running without SMTP in dev/test mode
@@ -2427,6 +2522,7 @@ class PlatformApp:
         # Health & Auth APIs
         app.router.add_get("/api/health", self.api_health)
         app.router.add_post("/api/auth/admin-setup", self.api_admin_initial_setup)
+        app.router.add_post("/api/auth/send-register-otp", self.api_send_register_otp)
         app.router.add_post("/api/auth/register", self.api_register)
         app.router.add_post("/api/auth/verify-email", self.api_verify_email)
         app.router.add_post("/api/auth/resend-verification", self.api_resend_verification)

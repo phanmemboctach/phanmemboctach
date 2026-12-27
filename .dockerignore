@@ -1,0 +1,14 @@
+# Exclude desktop binaries, local runtime secrets, and huge archives from Docker builds
+.git
+dist/
+build/
+*.zip
+*.exe
+*.pdf
+*.xlsx
+web_platform/.env
+web_platform/.env.*
+web_platform/runtime/
+__pycache__/
+*.pyc
+.pytest_cache/

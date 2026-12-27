@@ -294,3 +294,16 @@ class EmailService:
         )
         text = f"Xin chào {user_name},\nAdmin đã phê duyệt cập nhật lên phiên bản v{to_version}. Phần mềm sẽ tự động cập nhật."
         return await self.send_email(user_email, f"Đã phê duyệt cập nhật phiên bản v{to_version}", html, text, "UPDATE_APPROVED")
+
+    async def send_register_otp_email(self, to_email: str, otp_code: str) -> Dict[str, str]:
+        html = (
+            f"<p>Xin chào,</p>"
+            f"<p>Bạn (hoặc ai đó) vừa yêu cầu đăng ký tài khoản <b>QS BRIDGE &amp; ROAD AUTOMATION</b> bằng địa chỉ email <b>{to_email}</b>.</p>"
+            f"<p>Để xác minh bạn là <b>chủ sở hữu thật sự của hộp thư này</b>, vui lòng nhập mã xác thực 6 số dưới đây vào trang đăng ký (hiệu lực 10 phút):</p>"
+            f"<div style='margin:20px 0;padding:16px 24px;background:#EFF6FF;border:1px solid #BFDBFE;text-align:center;'>"
+            f"<span style='font-size:30px;font-weight:800;letter-spacing:8px;color:#1D4ED8;font-family:Consolas,monospace;'>{otp_code}</span>"
+            f"</div>"
+            f"<p style='font-size:12.5px;color:#64748B;'>Nếu bạn không thực hiện đăng ký, hãy bỏ qua email này — tài khoản sẽ KHÔNG được tạo nếu không có mã OTP này.</p>"
+        )
+        text = f"Mã xác thực đăng ký chính chủ (hiệu lực 10 phút): {otp_code}\nNếu không phải bạn yêu cầu, hãy bỏ qua email này."
+        return await self.send_email(to_email, f"Mã xác thực đăng ký chính chủ: {otp_code}", html, text, "REGISTER_OTP")
