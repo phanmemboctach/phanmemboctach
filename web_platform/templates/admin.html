@@ -53,7 +53,8 @@
     }
     .admin-content { padding: 22px 24px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-    .kpi-card { background: #FFFFFF; border: 1px solid #D5DCE4; padding: 14px 16px; border-top: 3px solid #2868B2; }
+    .kpi-card { background: #FFFFFF; border: 1px solid #D5DCE4; padding: 14px 16px; border-top: 3px solid #2868B2; cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.09); border-color: #94A3B8; }
     .kpi-label { font-size: 12px; color: #5A6778; font-weight: 600; }
     .kpi-val { font-size: 24px; font-weight: 700; color: #202A36; margin-top: 4px; }
     .view-pane { display: none; }
@@ -361,6 +362,15 @@
     return { status: res.status, data };
   }
 
+  function jumpUsersFilter(statusVal) {
+    showPane('users');
+    const sel = document.getElementById('userStatusFilter');
+    if (sel) {
+      sel.value = statusVal || '';
+      loadUsers();
+    }
+  }
+
   async function loadDashboard() {
     const r = await apiJson('/api/admin/dashboard');
     if (!r) return;
@@ -372,14 +382,14 @@
     document.getElementById('adminUserBadge').innerHTML = `<strong>${ADMIN_INFO.full_name}</strong> (${ADMIN_INFO.email}) · <span class="badge badge-approved">${ADMIN_INFO.roles.join(', ')}</span>`;
     const m = r.data.metrics;
     document.getElementById('kpiGrid').innerHTML = `
-      <div class="kpi-card"><div class="kpi-label">Tổng số tài khoản</div><div class="kpi-val">${m.total_users}</div></div>
-      <div class="kpi-card" style="border-top-color:#B7791F;"><div class="kpi-label">Chờ phê duyệt</div><div class="kpi-val">${m.pending_approval}</div></div>
-      <div class="kpi-card" style="border-top-color:#1E7E4D;"><div class="kpi-label">Đang hoạt động</div><div class="kpi-val">${m.active_users}</div></div>
-      <div class="kpi-card" style="border-top-color:#C53030;"><div class="kpi-label">Tài khoản bị khóa</div><div class="kpi-val">${m.locked_users}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Tổng lượt tải</div><div class="kpi-val">${m.total_downloads}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Thiết bị đã kích hoạt</div><div class="kpi-val">${m.active_devices}</div></div>
-      <div class="kpi-card" style="border-top-color:#168E9F;"><div class="kpi-label">Phiên bản hiện tại</div><div class="kpi-val mono" style="font-size:20px;">${m.latest_version}</div></div>
-      <div class="kpi-card"><div class="kpi-label">Đang dùng bản cũ</div><div class="kpi-val">${m.outdated_users}</div></div>
+      <div class="kpi-card" onclick="jumpUsersFilter('')" title="Nhấn để xem toàn bộ tài khoản"><div class="kpi-label">Tổng số tài khoản ↗</div><div class="kpi-val">${m.total_users}</div></div>
+      <div class="kpi-card" style="border-top-color:#B7791F;" onclick="showPane('approvals')" title="Nhấn để xem tài khoản chờ duyệt"><div class="kpi-label">Chờ phê duyệt ↗</div><div class="kpi-val">${m.pending_approval}</div></div>
+      <div class="kpi-card" style="border-top-color:#1E7E4D;" onclick="jumpUsersFilter('APPROVED')" title="Nhấn để xem tài khoản đang hoạt động"><div class="kpi-label">Đang hoạt động ↗</div><div class="kpi-val">${m.active_users}</div></div>
+      <div class="kpi-card" style="border-top-color:#C53030;" onclick="jumpUsersFilter('SUSPENDED')" title="Nhấn để xem tài khoản bị khóa"><div class="kpi-label">Tài khoản bị khóa ↗</div><div class="kpi-val">${m.locked_users}</div></div>
+      <div class="kpi-card" onclick="showPane('releases')" title="Nhấn để xem phiên bản &amp; lượt tải"><div class="kpi-label">Tổng lượt tải ↗</div><div class="kpi-val">${m.total_downloads}</div></div>
+      <div class="kpi-card" onclick="showPane('devices')" title="Nhấn để xem danh sách thiết bị đã kích hoạt"><div class="kpi-label">Thiết bị đã kích hoạt ↗</div><div class="kpi-val">${m.active_devices}</div></div>
+      <div class="kpi-card" style="border-top-color:#168E9F;" onclick="showPane('releases')" title="Nhấn để quản lý phiên bản hiện tại"><div class="kpi-label">Phiên bản hiện tại ↗</div><div class="kpi-val mono" style="font-size:20px;">${m.latest_version}</div></div>
+      <div class="kpi-card" onclick="jumpUsersFilter('')" title="Nhấn để xem người dùng đang dùng bản cũ"><div class="kpi-label">Đang dùng bản cũ ↗</div><div class="kpi-val">${m.outdated_users}</div></div>
     `;
     document.getElementById('overviewReleases').innerHTML = (r.data.recent_releases || []).map(rel => `
       <div style="padding:8px 0;border-bottom:1px solid #E2E8F0;font-size:13px;">
