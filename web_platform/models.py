@@ -410,7 +410,7 @@ def build_engine(database_url: str):
             cur.close()
 
         return eng
-    return create_engine(database_url, pool_pre_ping=True, pool_recycle=300, future=True)
+    return create_engine(database_url, pool_size=5, max_overflow=10, pool_recycle=240, future=True)
 
 
 def init_db(database_url: str):

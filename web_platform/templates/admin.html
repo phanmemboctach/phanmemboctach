@@ -144,8 +144,8 @@
           <table class="data-table">
             <thead>
               <tr>
-                <th>STT</th><th>Họ và tên</th><th>Email</th><th>Đơn vị</th><th>Ngày ĐK</th>
-                <th>Email</th><th>Trạng thái</th><th>Vai trò</th><th>Phiên bản</th><th>Thiết bị</th><th>Thao tác</th>
+                <th style="width:40px;">STT</th><th>Họ và tên</th><th>Email</th><th>Đơn vị</th><th>Ngày ĐK</th>
+                <th style="white-space:nowrap;">Xác thực</th><th style="white-space:nowrap;">Trạng thái</th><th style="white-space:nowrap;">Vai trò</th><th style="white-space:nowrap;">Bản</th><th style="white-space:nowrap;">TB</th><th>Thao tác</th>
               </tr>
             </thead>
             <tbody id="usersTbody"></tbody>
@@ -403,31 +403,55 @@
       </div>`).join('') || '<p>Chưa có nhật ký.</p>';
   }
 
+  function fmtStatusVi(st) {
+    const map = {
+      'APPROVED': 'Đã duyệt',
+      'ACTIVE': 'Đang hoạt động',
+      'PENDING_APPROVAL': 'Chờ duyệt',
+      'PENDING_EMAIL': 'Chờ xác thực',
+      'SUSPENDED': 'Đã khóa',
+      'REJECTED': 'Từ chối',
+      'REVOKED': 'Thu hồi'
+    };
+    return map[st] || st;
+  }
+  function fmtRoleVi(roles) {
+    if ((roles || []).includes('SUPER_ADMIN')) return '<span class="badge badge-info" style="white-space:nowrap;">Quản trị viên</span>';
+    return '<span style="white-space:nowrap;color:#475569;">Người dùng</span>';
+  }
+
   async function loadUsers() {
     const q = encodeURIComponent(document.getElementById('userSearch').value || '');
     const st = document.getElementById('userStatusFilter').value || 'ALL';
     const r = await apiJson(`/api/admin/users?q=${q}&status=${st}`);
     if (!r || !r.data.ok) return;
-    document.getElementById('usersTbody').innerHTML = (r.data.users || []).map(u => `
-      <tr>
-        <td>${u.stt}</td>
-        <td><strong>${u.full_name}</strong></td>
-        <td class="mono">${u.email}</td>
-        <td>${u.organization || '—'}</td>
-        <td class="mono">${u.created_at}</td>
-        <td>${u.email_verified ? 'Đã xác thực' : 'Chưa'}</td>
-        <td><span class="badge badge-${u.status.toLowerCase()}">${u.status}</span></td>
-        <td>${u.roles.join(', ')}</td>
-        <td class="mono">${u.current_app_version}</td>
-        <td>${u.device_count}/${u.max_devices}</td>
-        <td style="white-space:nowrap;">
-          ${u.status !== 'APPROVED' ? `<button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">Duyệt</button>` : ''}
+    document.getElementById('usersTbody').innerHTML = (r.data.users || []).map(u => {
+      const isSuper = (u.roles || []).includes('SUPER_ADMIN');
+      const shortDate = (u.created_at || '').slice(0, 10);
+      const actionsHtml = isSuper
+        ? '<span style="font-size:12px;color:#64748B;white-space:nowrap;">Chủ sở hữu</span>'
+        : `
+          ${(u.status !== 'APPROVED' && u.status !== 'ACTIVE') ? `<button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">Duyệt</button>` : ''}
           ${u.status === 'PENDING_APPROVAL' ? `<button class="btn btn-danger btn-sm" onclick="rejectUser('${u.id}')">Từ chối</button>` : ''}
-          ${u.status === 'APPROVED' ? `<button class="btn btn-outline btn-sm" onclick="setUserStatus('${u.id}','SUSPENDED')">Khóa</button>` : ''}
+          ${(u.status === 'APPROVED' || u.status === 'ACTIVE') ? `<button class="btn btn-outline btn-sm" onclick="setUserStatus('${u.id}','SUSPENDED')">Khóa</button>` : ''}
           ${u.status === 'SUSPENDED' ? `<button class="btn btn-cyan btn-sm" onclick="setUserStatus('${u.id}','APPROVED')">Mở khóa</button>` : ''}
           <button class="btn btn-outline btn-sm" onclick="resetUserDevices('${u.id}')">Reset TB</button>
-        </td>
-      </tr>`).join('') || '<tr><td colspan="11">Không có dữ liệu người dùng.</td></tr>';
+        `;
+      return `
+      <tr>
+        <td>${u.stt}</td>
+        <td style="white-space:nowrap;"><strong>${u.full_name}</strong></td>
+        <td class="mono" style="white-space:nowrap;">${u.email}</td>
+        <td style="white-space:nowrap;">${u.organization || '—'}</td>
+        <td class="mono" style="white-space:nowrap;">${shortDate}</td>
+        <td style="white-space:nowrap;">${u.email_verified ? '<span style="color:#059669;">✔ Đã xác thực</span>' : '<span style="color:#D97706;">Chưa</span>'}</td>
+        <td style="white-space:nowrap;"><span class="badge badge-${u.status.toLowerCase()}">${fmtStatusVi(u.status)}</span></td>
+        <td style="white-space:nowrap;">${fmtRoleVi(u.roles)}</td>
+        <td class="mono" style="white-space:nowrap;">${u.current_app_version || '—'}</td>
+        <td style="white-space:nowrap;">${u.device_count}/${u.max_devices}</td>
+        <td style="white-space:nowrap;">${actionsHtml}</td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="11">Không có dữ liệu người dùng.</td></tr>';
   }
 
   async function loadApprovals() {
