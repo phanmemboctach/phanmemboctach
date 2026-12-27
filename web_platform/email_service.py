@@ -25,18 +25,15 @@ def _wrap_brand_html(title: str, body_html: str) -> str:
     return f"""<!DOCTYPE html>
 <html lang="vi">
 <head><meta charset="utf-8"></head>
-<body style="margin:0;padding:24px;background:#F2F4F7;font-family:'Segoe UI',Arial,sans-serif;color:#202A36;">
-  <div style="max-width:620px;margin:0 auto;background:#FFFFFF;border:1px solid #D1D8E0;">
-    <div style="background:#202A36;color:#FFFFFF;padding:18px 24px;border-bottom:3px solid #2868B2;">
-      <div style="font-size:16px;font-weight:700;letter-spacing:0.4px;">QS BRIDGE &amp; ROAD AUTOMATION</div>
-      <div style="font-size:11px;color:#94A3B8;margin-top:2px;">PROFESSIONAL QUANTITY SURVEYING &amp; CONSTRUCTION COST ENGINEERING SOFTWARE</div>
+<body style="margin:0;padding:18px;background:#FFFFFF;font-family:'Segoe UI',Arial,sans-serif;color:#1F2937;">
+  <div style="max-width:580px;margin:0 auto;border:1px solid #E5E7EB;border-radius:8px;padding:22px 24px;">
+    <div style="font-size:15px;font-weight:700;color:#1D4ED8;margin-bottom:12px;border-bottom:1px solid #E5E7EB;padding-bottom:10px;">
+      QS Bridge &amp; Road Automation
     </div>
-    <div style="padding:24px;">
-      <h2 style="margin:0 0 14px 0;font-size:18px;color:#202A36;">{title}</h2>
-      <div style="font-size:14px;line-height:1.6;color:#334155;">{body_html}</div>
-    </div>
-    <div style="background:#F8FAFC;border-top:1px solid #E2E8F0;padding:14px 24px;font-size:12px;color:#64748B;">
-      Email tự động từ hệ thống phân phối chính thức QS BRIDGE &amp; ROAD AUTOMATION. Vui lòng không trả lời trực tiếp email này.
+    <h3 style="margin:0 0 12px 0;font-size:17px;color:#0F172A;">{title}</h3>
+    <div style="font-size:14px;line-height:1.6;color:#334155;">{body_html}</div>
+    <div style="margin-top:20px;padding-top:12px;border-top:1px solid #F1F5F9;font-size:12px;color:#64748B;">
+      Trân trọng,<br>Đội ngũ hỗ trợ kỹ thuật QS Bridge &amp; Road Automation
     </div>
   </div>
 </body>
@@ -79,10 +76,10 @@ class EmailService:
             json={
                 "secret": self.settings.email_webhook_secret,
                 "to": to_email,
-                "subject": f"[QS BRIDGE & ROAD] {subject}",
+                "subject": subject,
                 "html": html_body,
                 "text": text_body,
-                "from_name": self.settings.smtp_from_name,
+                "from_name": "QS Bridge & Road",
             },
             timeout=15,
             allow_redirects=True,
@@ -353,13 +350,12 @@ class EmailService:
 
     async def send_register_otp_email(self, to_email: str, otp_code: str) -> Dict[str, str]:
         html = (
-            f"<p>Xin chào,</p>"
-            f"<p>Bạn (hoặc ai đó) vừa yêu cầu đăng ký tài khoản <b>QS BRIDGE &amp; ROAD AUTOMATION</b> bằng địa chỉ email <b>{to_email}</b>.</p>"
-            f"<p>Để xác minh bạn là <b>chủ sở hữu thật sự của hộp thư này</b>, vui lòng nhập mã xác thực 6 số dưới đây vào trang đăng ký (hiệu lực 10 phút):</p>"
-            f"<div style='margin:20px 0;padding:16px 24px;background:#EFF6FF;border:1px solid #BFDBFE;text-align:center;'>"
-            f"<span style='font-size:30px;font-weight:800;letter-spacing:8px;color:#1D4ED8;font-family:Consolas,monospace;'>{otp_code}</span>"
+            f"<p>Chào bạn,</p>"
+            f"<p>Mã xác nhận đăng ký tài khoản phần mềm <b>QS Bridge &amp; Road</b> cho địa chỉ <b>{to_email}</b> là:</p>"
+            f"<div style='margin:16px 0;padding:14px 20px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:6px;text-align:center;'>"
+            f"<span style='font-size:28px;font-weight:700;letter-spacing:6px;color:#0F172A;font-family:Consolas,monospace;'>{otp_code}</span>"
             f"</div>"
-            f"<p style='font-size:12.5px;color:#64748B;'>Nếu bạn không thực hiện đăng ký, hãy bỏ qua email này — tài khoản sẽ KHÔNG được tạo nếu không có mã OTP này.</p>"
+            f"<p>Mã có hiệu lực trong 10 phút. Nếu bạn không yêu cầu đăng ký, bạn chỉ cần bỏ qua thư này.</p>"
         )
-        text = f"Mã xác thực đăng ký chính chủ (hiệu lực 10 phút): {otp_code}\nNếu không phải bạn yêu cầu, hãy bỏ qua email này."
-        return await self.send_email(to_email, f"Mã xác thực đăng ký chính chủ: {otp_code}", html, text, "REGISTER_OTP")
+        text = f"Chào bạn,\n\nMã xác nhận đăng ký tài khoản QS Bridge & Road của bạn là: {otp_code}\nMã có hiệu lực trong 10 phút."
+        return await self.send_email(to_email, "Mã xác nhận đăng ký tài khoản QS Bridge & Road", html, text, "REGISTER_OTP")
