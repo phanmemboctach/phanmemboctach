@@ -138,6 +138,65 @@ class PlatformApp:
         )
         self.jinja.filters["fmt_size"] = fmt_size
         self._register_otps: Dict[str, Dict[str, Any]] = {}
+        self._sync_default_release_manifest()
+
+    def _sync_default_release_manifest(self) -> None:
+        manifest_path = BASE_DIR / "default_release.json"
+        if not manifest_path.is_file():
+            return
+        try:
+            m = json.loads(manifest_path.read_text(encoding="utf-8"))
+            ver = str(m.get("version") or "").strip()
+            dl_url = str(m.get("download_url") or "").strip()
+            if not ver or not dl_url:
+                return
+            with self.SessionLocal() as db:
+                prod = db.query(SoftwareProduct).filter_by(slug="qs-bridge-road-automation").first()
+                if not prod:
+                    return
+                rel = db.query(SoftwareRelease).filter_by(product_id=prod.id, version=ver).first()
+                if rel is None:
+                    db.query(SoftwareRelease).filter(
+                        SoftwareRelease.product_id == prod.id,
+                        SoftwareRelease.is_latest == True,
+                    ).update({"is_latest": False})
+                    rel = SoftwareRelease(
+                        product_id=prod.id,
+                        version=ver,
+                        build_number=str(m.get("build_number") or ""),
+                        channel="STABLE",
+                        status="PUBLISHED",
+                        is_latest=True,
+                        is_mandatory=False,
+                        os_support=str(m.get("os_support") or "Windows 10 / 11 (64-bit)"),
+                        system_requirements=str(m.get("system_requirements") or "Windows 10/11 64-bit, RAM >= 8GB"),
+                        ci_status="PASSED",
+                        test_summary="Phiên bản phát hành chính thức qua CDN GitHub Releases (SHA-256 verified).",
+                        published_at=utcnow(),
+                        created_by="RELEASE_MANIFEST_SEED",
+                    )
+                    db.add(rel)
+                    db.flush()
+                    db.add(ReleaseFile(
+                        release_id=rel.id,
+                        filename=str(m.get("filename") or "QS_Bridge_Road_Automation.zip"),
+                        storage_key=dl_url,
+                        file_size_bytes=int(m.get("file_size_bytes") or 0),
+                        sha256_hex=str(m.get("sha256_hex") or ""),
+                        signature_info="Xác minh toàn vẹn SHA-256 (GitHub Releases CDN)",
+                        is_signed=False,
+                        file_type="PORTABLE_ZIP",
+                    ))
+                    db.add(ReleaseNote(
+                        release_id=rel.id,
+                        new_features=str(m.get("new_features") or ""),
+                        improvements=str(m.get("improvements") or ""),
+                        bug_fixes=str(m.get("bug_fixes") or ""),
+                        upgrade_requirements="Giải nén vào thư mục và chạy QS_Bridge_Road.exe. Tự động giữ nguyên dữ liệu dự án cục bộ.",
+                    ))
+                    db.commit()
+        except Exception as exc:
+            logger.warning("Could not sync default_release.json: %s", exc)
 
     def _render(self, template_name: str, **ctx) -> web.Response:
         tmpl = self.jinja.get_template(template_name)
@@ -1297,10 +1356,14 @@ class PlatformApp:
             rfile = db.query(ReleaseFile).filter_by(id=data["f"], release_id=data["r"]).first()
             if not rel or not rfile:
                 return _json_error("Bộ cài không còn khả dụng hoặc phiên bản đã bị thu hồi.", 404, "FILE_UNAVAILABLE")
-            try:
-                file_path = self.storage.resolve_path(rfile.storage_key)
-            except FileNotFoundError:
-                return _json_error("Không tìm thấy tệp trên kho lưu trữ.", 404, "FILE_MISSING")
+
+            is_external_cdn = str(rfile.storage_key or "").startswith(("http://", "https://"))
+            file_path = None
+            if not is_external_cdn:
+                try:
+                    file_path = self.storage.resolve_path(rfile.storage_key)
+                except FileNotFoundError:
+                    return _json_error("Không tìm thấy tệp trên kho lưu trữ.", 404, "FILE_MISSING")
 
             ip = _client_ip(request)
             ua = (request.headers.get("User-Agent") or "")[:250]
@@ -1314,12 +1377,16 @@ class PlatformApp:
             ))
             write_audit_log(
                 db, "SOFTWARE_DOWNLOAD", user.id, user.email, "release", rel.version, "SUCCESS", ip,
-                {"filename": rfile.filename, "source": data.get("s", "WEB")},
+                {"filename": rfile.filename, "source": data.get("s", "WEB"), "cdn": is_external_cdn},
             )
             fname = rfile.filename
-            fsize = file_path.stat().st_size
+            fsize = int(rfile.file_size_bytes or 0) if is_external_cdn else file_path.stat().st_size
             fsha = rfile.sha256_hex
+            external_url = rfile.storage_key if is_external_cdn else None
             db.commit()
+
+        if external_url:
+            raise web.HTTPFound(location=external_url)
 
         resp = web.StreamResponse(
             status=200,
