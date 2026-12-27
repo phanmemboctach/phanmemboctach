@@ -14,6 +14,8 @@ from email.message import EmailMessage
 from pathlib import Path
 from typing import Dict, Optional
 
+import requests
+
 from .config import Settings
 
 logger = logging.getLogger("qs_platform.email")
@@ -49,7 +51,44 @@ class EmailService:
 
     @property
     def smtp_configured(self) -> bool:
-        return bool(self.settings.smtp_host and self.settings.smtp_user and self.settings.smtp_password)
+        return bool(
+            self.settings.brevo_api_key
+            or self.settings.email_webhook_url
+            or (self.settings.smtp_host and self.settings.smtp_user and self.settings.smtp_password)
+        )
+
+    def _send_brevo_sync(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
+        r = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={"api-key": self.settings.brevo_api_key, "Content-Type": "application/json"},
+            json={
+                "sender": {"name": self.settings.smtp_from_name, "email": self.settings.smtp_from_email},
+                "to": [{"email": to_email}],
+                "subject": f"[QS BRIDGE & ROAD] {subject}",
+                "htmlContent": html_body,
+                "textContent": text_body,
+            },
+            timeout=12,
+        )
+        if not r.ok:
+            raise RuntimeError(f"Brevo API HTTP {r.status_code}: {r.text[:200]}")
+
+    def _send_webhook_sync(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
+        r = requests.post(
+            self.settings.email_webhook_url,
+            json={
+                "secret": self.settings.email_webhook_secret,
+                "to": to_email,
+                "subject": f"[QS BRIDGE & ROAD] {subject}",
+                "html": html_body,
+                "text": text_body,
+                "from_name": self.settings.smtp_from_name,
+            },
+            timeout=15,
+            allow_redirects=True,
+        )
+        if not r.ok:
+            raise RuntimeError(f"Email Webhook HTTP {r.status_code}: {r.text[:200]}")
 
     def _send_smtp_sync(self, to_email: str, subject: str, html_body: str, text_body: str) -> None:
         msg = EmailMessage()
@@ -59,7 +98,7 @@ class EmailService:
         msg.set_content(text_body)
         msg.add_alternative(html_body, subtype="html")
 
-        with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=15) as server:
+        with smtplib.SMTP(self.settings.smtp_host, self.settings.smtp_port, timeout=8) as server:
             if self.settings.smtp_use_tls:
                 server.starttls()
             server.login(self.settings.smtp_user, self.settings.smtp_password)
@@ -72,12 +111,28 @@ class EmailService:
         html_body: str,
         text_body: str,
         template_key: str = "GENERIC",
-        max_retries: int = 3,
+        max_retries: int = 2,
     ) -> Dict[str, str]:
         full_html = _wrap_brand_html(subject, html_body)
         ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
 
-        if self.smtp_configured:
+        if self.settings.email_webhook_url:
+            try:
+                await asyncio.to_thread(self._send_webhook_sync, to_email, subject, full_html, text_body)
+                return {"status": "SENT", "mode": "HTTPS_WEBHOOK", "to": to_email, "template": template_key}
+            except Exception as exc:
+                logger.warning("HTTPS Email Webhook failed for %s: %s", to_email, exc)
+                return {"status": "FAILED", "mode": "HTTPS_WEBHOOK", "to": to_email, "error": str(exc)}
+
+        if self.settings.brevo_api_key:
+            try:
+                await asyncio.to_thread(self._send_brevo_sync, to_email, subject, full_html, text_body)
+                return {"status": "SENT", "mode": "BREVO_HTTPS", "to": to_email, "template": template_key}
+            except Exception as exc:
+                logger.warning("Brevo HTTPS API failed for %s: %s", to_email, exc)
+                return {"status": "FAILED", "mode": "BREVO_HTTPS", "to": to_email, "error": str(exc)}
+
+        if self.settings.smtp_host and self.settings.smtp_user and self.settings.smtp_password:
             last_err = ""
             for attempt in range(1, max_retries + 1):
                 try:

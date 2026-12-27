@@ -94,6 +94,10 @@ class Settings:
     smtp_use_tls: bool = field(default_factory=lambda: _env_bool("SMTP_USE_TLS", True))
     smtp_from_email: str = field(default_factory=lambda: os.environ.get("SMTP_FROM_EMAIL", "noreply@qs-bridge-road.local"))
     smtp_from_name: str = field(default_factory=lambda: os.environ.get("SMTP_FROM_NAME", "QS BRIDGE & ROAD AUTOMATION"))
+    # HTTPS Email APIs (for Cloud hosts like Render Free that block outbound SMTP port 587)
+    brevo_api_key: str = field(default_factory=lambda: os.environ.get("BREVO_API_KEY", "").strip())
+    email_webhook_url: str = field(default_factory=lambda: os.environ.get("EMAIL_WEBHOOK_URL", "").strip())
+    email_webhook_secret: str = field(default_factory=lambda: os.environ.get("EMAIL_WEBHOOK_SECRET", "").strip())
 
     # Upload limits (default 2 GB for Windows installer / portable zip)
     max_upload_bytes: int = field(default_factory=lambda: int(os.environ.get("MAX_UPLOAD_BYTES", str(2 * 1024 * 1024 * 1024))))
