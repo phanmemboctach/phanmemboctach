@@ -141,7 +141,11 @@ class PlatformApp:
 
     def _render(self, template_name: str, **ctx) -> web.Response:
         tmpl = self.jinja.get_template(template_name)
-        html = tmpl.render(base_url=self.settings.public_base_url, **ctx)
+        html = tmpl.render(
+            base_url=self.settings.public_base_url,
+            google_site_verification=self.settings.google_site_verification,
+            **ctx,
+        )
         return web.Response(text=html, content_type="text/html")
 
     def _extract_token(self, request: web.Request) -> Optional[str]:

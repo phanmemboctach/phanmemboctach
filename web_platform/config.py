@@ -98,6 +98,7 @@ class Settings:
     brevo_api_key: str = field(default_factory=lambda: os.environ.get("BREVO_API_KEY", "").strip())
     email_webhook_url: str = field(default_factory=lambda: os.environ.get("EMAIL_WEBHOOK_URL", "").strip())
     email_webhook_secret: str = field(default_factory=lambda: os.environ.get("EMAIL_WEBHOOK_SECRET", "").strip())
+    google_site_verification: str = field(default_factory=lambda: os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip())
 
     # Upload limits (default 2 GB for Windows installer / portable zip)
     max_upload_bytes: int = field(default_factory=lambda: int(os.environ.get("MAX_UPLOAD_BYTES", str(2 * 1024 * 1024 * 1024))))
