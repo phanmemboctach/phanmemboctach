@@ -63,6 +63,16 @@
     .act-btn-reset:hover { background:#E2E8F0; color:#0F172A; }
     .act-btn-unlock { background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
     .act-btn-unlock:hover { background:#DBEAFE; }
+    .admin-card { background:#FFFFFF; border:1px solid #E2E8F0; border-radius:12px; box-shadow:0 2px 10px rgba(15,23,42,0.04); overflow:hidden; }
+    .admin-card-bar { padding:14px 18px; border-bottom:1px solid #E2E8F0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; background:#FFFFFF; }
+    .admin-card-bar-left { display:flex; align-items:center; gap:10px; flex-wrap:wrap; flex:1; }
+    .admin-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+    .admin-table thead th { background:#F8FAFC; color:#475569; font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.5px; padding:11px 14px; border-bottom:1px solid #E2E8F0; text-align:left; white-space:nowrap; vertical-align:middle; }
+    .admin-table tbody td { padding:12px 14px; border-bottom:1px solid #F1F5F9; vertical-align:middle; color:#1E293B; }
+    .admin-table tbody tr:last-child td { border-bottom:none; }
+    .admin-table tbody tr:hover td { background:#F8FAFC; }
+    .avatar-dot { width:34px; height:34px; border-radius:50%; background:#EFF6FF; color:#1D4ED8; font-weight:700; font-size:12.5px; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; border:1px solid #DBEAFE; }
+    .avatar-dot.owner { background:#ECFDF5; color:#047857; border-color:#A7F3D0; }
     .data-table tbody tr:hover td { background:#F1F5F9 !important; }
     .kpi-label { font-size: 12px; color: #5A6778; font-weight: 600; }
     .kpi-val { font-size: 24px; font-weight: 700; color: #202A36; margin-top: 4px; }
@@ -136,29 +146,40 @@
 
       <!-- 2. USERS -->
       <section id="pane-users" class="view-pane">
-        <div class="toolbar">
-          <input class="form-control" id="userSearch" style="max-width:280px;" placeholder="Tìm họ tên, email, đơn vị..." oninput="loadUsers()">
-          <select class="form-control" id="userStatusFilter" style="max-width:200px;" onchange="loadUsers()">
-            <option value="ALL">Tất cả trạng thái</option>
-            <option value="PENDING_APPROVAL">Chờ duyệt (PENDING_APPROVAL)</option>
-            <option value="PENDING_EMAIL">Chờ xác thực email</option>
-            <option value="APPROVED">Đã duyệt (APPROVED)</option>
-            <option value="SUSPENDED">Tạm khóa (SUSPENDED)</option>
-            <option value="REVOKED">Thu hồi (REVOKED)</option>
-            <option value="REJECTED">Từ chối (REJECTED)</option>
-          </select>
-          <a href="/api/admin/users/export.csv" class="btn btn-outline btn-sm">Xuất báo cáo CSV</a>
-        </div>
-        <div style="overflow-x:auto;">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th style="width:40px;">STT</th><th>Họ và tên</th><th>Email</th><th>Đơn vị</th><th>Ngày ĐK</th>
-                <th style="white-space:nowrap;">Xác thực</th><th style="white-space:nowrap;">Trạng thái</th><th style="white-space:nowrap;">Vai trò</th><th style="white-space:nowrap;">Bản</th><th style="white-space:nowrap;">TB</th><th>Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="usersTbody"></tbody>
-          </table>
+        <div class="admin-card">
+          <div class="admin-card-bar">
+            <div class="admin-card-bar-left">
+              <input class="form-control" id="userSearch" style="max-width:300px;height:36px;font-size:13px;" placeholder="Tìm họ tên, email, đơn vị..." oninput="loadUsers()">
+              <select class="form-control" id="userStatusFilter" style="max-width:210px;height:36px;font-size:13px;" onchange="loadUsers()">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="PENDING_APPROVAL">Chờ duyệt</option>
+                <option value="PENDING_EMAIL">Chờ xác thực email</option>
+                <option value="APPROVED">Đã duyệt</option>
+                <option value="SUSPENDED">Đã khóa</option>
+                <option value="REVOKED">Thu hồi</option>
+                <option value="REJECTED">Từ chối</option>
+              </select>
+            </div>
+            <a href="/api/admin/users/export.csv" class="btn btn-outline btn-sm" style="height:36px;">↓ Xuất báo cáo CSV</a>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th style="width:48px;text-align:center;">STT</th>
+                  <th>Tài khoản người dùng</th>
+                  <th>Đơn vị</th>
+                  <th style="text-align:center;">Ngày ĐK</th>
+                  <th style="text-align:center;">Trạng thái</th>
+                  <th style="text-align:center;">Vai trò</th>
+                  <th style="text-align:center;">Phiên bản</th>
+                  <th style="text-align:center;">Thiết bị</th>
+                  <th style="text-align:right;">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -347,10 +368,11 @@
     document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
     const pane = document.getElementById('pane-' + name);
     if (pane) pane.classList.add('active');
-    if (btnEl) {
+    const targetBtn = btnEl || document.querySelector(`.side-item[onclick*="'${name}'"]`);
+    if (targetBtn) {
       document.querySelectorAll('.side-item').forEach(b => b.classList.remove('active'));
-      btnEl.classList.add('active');
-      document.getElementById('paneTitle').textContent = btnEl.textContent;
+      targetBtn.classList.add('active');
+      document.getElementById('paneTitle').textContent = targetBtn.textContent.replace(/^\d+\.\s*/, '');
     }
     if (name === 'overview') loadDashboard();
     if (name === 'users') loadUsers();
@@ -375,7 +397,7 @@
     showPane('users');
     const sel = document.getElementById('userStatusFilter');
     if (sel) {
-      sel.value = statusVal || '';
+      sel.value = statusVal || 'ALL';
       loadUsers();
     }
   }
@@ -438,9 +460,11 @@
     document.getElementById('usersTbody').innerHTML = (r.data.users || []).map(u => {
       const isSuper = (u.roles || []).includes('SUPER_ADMIN');
       const shortDate = (u.created_at || '').slice(0, 10);
+      const initials = (u.full_name || u.email || 'U').trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase();
+      const verifiedTag = u.email_verified ? '<span style="color:#059669;font-size:11px;margin-left:6px;">✔ Đã xác thực</span>' : '<span style="color:#D97706;font-size:11px;margin-left:6px;">Chưa xác thực</span>';
       const actionsHtml = isSuper
-        ? '<span class="owner-pill">★ Chủ sở hữu</span>'
-        : `<div style="display:inline-flex;gap:6px;align-items:center;">
+        ? '<span style="font-size:12px;color:#94A3B8;white-space:nowrap;">🛡 Được bảo vệ</span>'
+        : `<div style="display:inline-flex;gap:6px;align-items:center;justify-content:flex-end;">
           ${(u.status !== 'APPROVED' && u.status !== 'ACTIVE') ? `<button class="act-btn act-btn-unlock" onclick="approveUser('${u.id}')">Duyệt</button>` : ''}
           ${u.status === 'PENDING_APPROVAL' ? `<button class="act-btn act-btn-lock" onclick="rejectUser('${u.id}')">Từ chối</button>` : ''}
           ${(u.status === 'APPROVED' || u.status === 'ACTIVE') ? `<button class="act-btn act-btn-lock" onclick="setUserStatus('${u.id}','SUSPENDED')">Khóa</button>` : ''}
@@ -449,19 +473,25 @@
         </div>`;
       return `
       <tr>
-        <td>${u.stt}</td>
-        <td style="white-space:nowrap;"><strong>${u.full_name}</strong></td>
-        <td class="mono" style="white-space:nowrap;">${u.email}</td>
-        <td style="white-space:nowrap;">${u.organization || '—'}</td>
-        <td class="mono" style="white-space:nowrap;">${shortDate}</td>
-        <td style="white-space:nowrap;">${u.email_verified ? '<span style="color:#059669;">✔ Đã xác thực</span>' : '<span style="color:#D97706;">Chưa</span>'}</td>
-        <td style="white-space:nowrap;"><span class="badge badge-${u.status.toLowerCase()}">${fmtStatusVi(u.status)}</span></td>
-        <td style="white-space:nowrap;">${fmtRoleVi(u.roles)}</td>
-        <td class="mono" style="white-space:nowrap;">${u.current_app_version || '—'}</td>
-        <td style="white-space:nowrap;">${u.device_count}/${u.max_devices}</td>
-        <td style="white-space:nowrap;">${actionsHtml}</td>
+        <td style="text-align:center;color:#64748B;font-weight:600;">${u.stt}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:11px;">
+            <span class="avatar-dot ${isSuper ? 'owner' : ''}">${initials}</span>
+            <div style="line-height:1.35;">
+              <div style="font-weight:700;color:#0F172A;white-space:nowrap;">${u.full_name}${verifiedTag}</div>
+              <div class="mono" style="font-size:12px;color:#64748B;">${u.email}</div>
+            </div>
+          </div>
+        </td>
+        <td style="color:#475569;white-space:nowrap;">${u.organization || '—'}</td>
+        <td class="mono" style="text-align:center;color:#64748B;font-size:12.5px;white-space:nowrap;">${shortDate}</td>
+        <td style="text-align:center;white-space:nowrap;"><span class="badge badge-${u.status.toLowerCase()}">${fmtStatusVi(u.status)}</span></td>
+        <td style="text-align:center;white-space:nowrap;">${fmtRoleVi(u.roles)}</td>
+        <td class="mono" style="text-align:center;color:#334155;font-size:12.5px;white-space:nowrap;">${u.current_app_version || '—'}</td>
+        <td style="text-align:center;color:#334155;font-weight:600;white-space:nowrap;">${u.device_count}/${u.max_devices}</td>
+        <td style="text-align:right;white-space:nowrap;">${actionsHtml}</td>
       </tr>`;
-    }).join('') || '<tr><td colspan="11">Không có dữ liệu người dùng.</td></tr>';
+    }).join('') || '<tr><td colspan="9" style="text-align:center;color:#64748B;padding:24px;">Không có dữ liệu người dùng.</td></tr>';
   }
 
   async function loadApprovals() {
