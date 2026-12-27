@@ -53,8 +53,17 @@
     }
     .admin-content { padding: 22px 24px; }
     .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
-    .kpi-card { background: #FFFFFF; border: 1px solid #D5DCE4; padding: 14px 16px; border-top: 3px solid #2868B2; cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
+    .kpi-card { background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 8px; padding: 14px 16px; border-top: 3px solid #2563EB; cursor: pointer; transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease; }
     .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,23,42,0.09); border-color: #94A3B8; }
+    .owner-pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; background:#ECFDF5; color:#047857; border:1px solid #A7F3D0; white-space:nowrap; }
+    .act-btn { display:inline-flex; align-items:center; padding:4px 10px; border-radius:5px; font-size:12px; font-weight:600; cursor:pointer; border:1px solid transparent; transition:all 0.15s ease; }
+    .act-btn-lock { background:#FEF2F2; color:#DC2626; border-color:#FECACA; }
+    .act-btn-lock:hover { background:#FEE2E2; }
+    .act-btn-reset { background:#F8FAFC; color:#334155; border-color:#CBD5E1; }
+    .act-btn-reset:hover { background:#E2E8F0; color:#0F172A; }
+    .act-btn-unlock { background:#EFF6FF; color:#1D4ED8; border-color:#BFDBFE; }
+    .act-btn-unlock:hover { background:#DBEAFE; }
+    .data-table tbody tr:hover td { background:#F1F5F9 !important; }
     .kpi-label { font-size: 12px; color: #5A6778; font-weight: 600; }
     .kpi-val { font-size: 24px; font-weight: 700; color: #202A36; margin-top: 4px; }
     .view-pane { display: none; }
@@ -379,7 +388,8 @@
       return;
     }
     ADMIN_INFO = r.data.admin;
-    document.getElementById('adminUserBadge').innerHTML = `<strong>${ADMIN_INFO.full_name}</strong> (${ADMIN_INFO.email}) · <span class="badge badge-approved">${ADMIN_INFO.roles.join(', ')}</span>`;
+    const roleBadgeText = (ADMIN_INFO.roles || []).includes('SUPER_ADMIN') ? 'Chủ sở hữu' : 'Quản trị viên';
+    document.getElementById('adminUserBadge').innerHTML = `<strong>${ADMIN_INFO.full_name}</strong> <span style="color:#64748B;">(${ADMIN_INFO.email})</span> &nbsp;<span class="owner-pill">${roleBadgeText}</span>`;
     const m = r.data.metrics;
     document.getElementById('kpiGrid').innerHTML = `
       <div class="kpi-card" onclick="jumpUsersFilter('')" title="Nhấn để xem toàn bộ tài khoản"><div class="kpi-label">Tổng số tài khoản ↗</div><div class="kpi-val">${m.total_users}</div></div>
@@ -416,8 +426,8 @@
     return map[st] || st;
   }
   function fmtRoleVi(roles) {
-    if ((roles || []).includes('SUPER_ADMIN')) return '<span class="badge badge-info" style="white-space:nowrap;">Quản trị viên</span>';
-    return '<span style="white-space:nowrap;color:#475569;">Người dùng</span>';
+    if ((roles || []).includes('SUPER_ADMIN')) return '<span class="owner-pill">Chủ sở hữu</span>';
+    return '<span style="white-space:nowrap;color:#475569;font-size:12.5px;">Người dùng</span>';
   }
 
   async function loadUsers() {
@@ -429,14 +439,14 @@
       const isSuper = (u.roles || []).includes('SUPER_ADMIN');
       const shortDate = (u.created_at || '').slice(0, 10);
       const actionsHtml = isSuper
-        ? '<span style="font-size:12px;color:#64748B;white-space:nowrap;">Chủ sở hữu</span>'
-        : `
-          ${(u.status !== 'APPROVED' && u.status !== 'ACTIVE') ? `<button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">Duyệt</button>` : ''}
-          ${u.status === 'PENDING_APPROVAL' ? `<button class="btn btn-danger btn-sm" onclick="rejectUser('${u.id}')">Từ chối</button>` : ''}
-          ${(u.status === 'APPROVED' || u.status === 'ACTIVE') ? `<button class="btn btn-outline btn-sm" onclick="setUserStatus('${u.id}','SUSPENDED')">Khóa</button>` : ''}
-          ${u.status === 'SUSPENDED' ? `<button class="btn btn-cyan btn-sm" onclick="setUserStatus('${u.id}','APPROVED')">Mở khóa</button>` : ''}
-          <button class="btn btn-outline btn-sm" onclick="resetUserDevices('${u.id}')">Reset TB</button>
-        `;
+        ? '<span class="owner-pill">★ Chủ sở hữu</span>'
+        : `<div style="display:inline-flex;gap:6px;align-items:center;">
+          ${(u.status !== 'APPROVED' && u.status !== 'ACTIVE') ? `<button class="act-btn act-btn-unlock" onclick="approveUser('${u.id}')">Duyệt</button>` : ''}
+          ${u.status === 'PENDING_APPROVAL' ? `<button class="act-btn act-btn-lock" onclick="rejectUser('${u.id}')">Từ chối</button>` : ''}
+          ${(u.status === 'APPROVED' || u.status === 'ACTIVE') ? `<button class="act-btn act-btn-lock" onclick="setUserStatus('${u.id}','SUSPENDED')">Khóa</button>` : ''}
+          ${u.status === 'SUSPENDED' ? `<button class="act-btn act-btn-unlock" onclick="setUserStatus('${u.id}','APPROVED')">Mở khóa</button>` : ''}
+          <button class="act-btn act-btn-reset" onclick="resetUserDevices('${u.id}')">Reset TB</button>
+        </div>`;
       return `
       <tr>
         <td>${u.stt}</td>
