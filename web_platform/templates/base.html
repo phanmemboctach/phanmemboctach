@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}QS BRIDGE &amp; ROAD AUTOMATION — Phần mềm Bóc tách Khối lượng &amp; Dự toán Cầu Đường{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Phần mềm bóc tách khối lượng cầu đường chuyên nghiệp (phanmemboctach): đọc trắc ngang PDF/CAD, BIM 3D, BOQ, Dự toán 34 tỉnh Thông tư 36/37/38/2026/TT-BXD và Tiến độ thi công 4D.{% endblock %}">
+  <meta name="keywords" content="phanmemboctach, phần mềm bóc tách khối lượng, QS cầu đường, bóc tách trắc ngang PDF, dự toán 2026, BIM 3D cầu đường, QS Bridge and Road Automation">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="QS BRIDGE & ROAD AUTOMATION (phanmemboctach)">
+  <meta property="og:title" content="QS BRIDGE & ROAD AUTOMATION — Phần mềm Bóc tách Khối lượng Cầu Đường">
+  <meta property="og:description" content="Tự động bóc tách trắc ngang PDF/CAD, BIM 3D cầu đường, xuất Excel công thức sống, Dự toán 34 Tỉnh/Thành TT 36/37/38/2026 và Tiến độ 4D.">
+  <meta property="og:image" content="/static/images/screen_bim_3d.png">
+  <link rel="icon" type="image/png" href="/static/images/logo_qs.png">
+  <link rel="stylesheet" href="/static/css/site.css?v=20261227_pro">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "QS BRIDGE & ROAD AUTOMATION",
+    "alternateName": "PhanMemBocTach",
+    "operatingSystem": "Windows 10, Windows 11 (64-bit)",
+    "applicationCategory": "BusinessApplication",
+    "description": "Phần mềm bóc tách khối lượng, lập BOQ, dự toán xây dựng 34 tỉnh Thông tư 36/37/38/2026/TT-BXD và tiến độ 4D cho công trình cầu đường."
+  }
+  </script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <img src="/static/images/logo_qs.png" alt="QS BRIDGE &amp; ROAD Logo">
+        <span class="brand-text">
+          <span class="brand-name">QS BRIDGE &amp; ROAD AUTOMATION</span>
+          <span class="brand-sub">QUANTITY SURVEYING &amp; COST ENGINEERING</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="mainNav">
+        <a href="/" class="{{ 'active' if active_nav == 'home' else '' }}">Trang chủ</a>
+        <a href="/features" class="{{ 'active' if active_nav == 'features' else '' }}">Tính năng</a>
+        <a href="/releases" class="{{ 'active' if active_nav == 'releases' else '' }}">Phiên bản</a>
+        <a href="/download" class="{{ 'active' if active_nav == 'download' else '' }}">Tải phần mềm</a>
+        <a href="/support" class="{{ 'active' if active_nav == 'support' else '' }}">Hướng dẫn &amp; Hỗ trợ</a>
+      </nav>
+
+      <div class="auth-actions" id="headerAuthBox">
+        <a href="/login" class="btn btn-outline-light btn-sm">Đăng nhập</a>
+        <a href="/register" class="btn btn-primary btn-sm">Đăng ký dùng thử</a>
+      </div>
+      <button class="mobile-menu-btn" onclick="document.getElementById('mainNav').classList.toggle('open')" aria-label="Menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Screenshot Zoom Lightbox -->
+  <div class="lightbox-backdrop" id="imgLightbox" onclick="if(event.target===this) closeLightbox()">
+    <div class="lightbox-box">
+      <div class="lightbox-bar">
+        <span id="lightboxCaption">Ảnh chụp thực tế từ phần mềm QS BRIDGE &amp; ROAD AUTOMATION</span>
+        <button class="lightbox-close" onclick="closeLightbox()">Đóng (ESC)</button>
+      </div>
+      <img id="lightboxImg" src="" alt="Preview">
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+          <img src="/static/images/logo_qs.png" alt="Logo" style="width:32px;height:32px;border-radius:4px;">
+          <strong style="color:#FFFFFF;font-size:14.5px;">QS BRIDGE &amp; ROAD AUTOMATION</strong>
+        </div>
+        <p style="font-size:13px;line-height:1.6;margin:0 0 10px 0;">
+          Nền tảng kỹ thuật chuyên sâu cho kỹ sư QS, kỹ sư dự toán và ban điều hành công trình giao thông cầu đường:
+          tự động hóa bóc tách khối lượng PDF/CAD/IFC, lập dự toán 34 tỉnh mới và quản lý tiến độ 4D.
+        </p>
+        <div style="font-size:12px;color:#38BDF8;">Tên miền mục tiêu: <strong>phanmemboctach.vn</strong></div>
+      </div>
+      <div class="footer-col">
+        <h4>Sản phẩm &amp; Module</h4>
+        <a href="/features#qs-road">QS Đường &amp; Trắc ngang PDF</a>
+        <a href="/features#qs-bridge">QS Cầu &amp; BIM 3D Viewer</a>
+        <a href="/features#cost-estimate">Dự toán 34 Tỉnh (TT 36/37/38)</a>
+        <a href="/features#schedule-4d">Tiến độ MS Project &amp; 4D</a>
+      </div>
+      <div class="footer-col">
+        <h4>Phân phối &amp; Tài khoản</h4>
+        <a href="/download">Cổng Tải phần mềm chính thức</a>
+        <a href="/releases">Lịch sử Phiên bản &amp; SHA-256</a>
+        <a href="/register">Đăng ký tài khoản kỹ sư</a>
+        <a href="/account">Quản lý Tài khoản &amp; Thiết bị</a>
+      </div>
+      <div class="footer-col">
+        <h4>Hỗ trợ &amp; Bảo mật</h4>
+        <a href="/support">Hướng dẫn cài đặt &amp; kích hoạt</a>
+        <a href="/support#faq">Câu hỏi thường gặp (FAQ)</a>
+        <a href="/support#ticket">Gửi yêu cầu hỗ trợ kỹ thuật</a>
+        <a href="/sitemap.xml">Sitemap SEO</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div>© 2026 QS BRIDGE &amp; ROAD AUTOMATION. Bản quyền thuộc sở hữu Kỹ sư Phạm Văn Dũng.</div>
+      <div>Phân phối qua đường dẫn ký số có thời hạn · Kiểm tra toàn vẹn SHA-256 · Nhật ký kiểm toán Audit Trail</div>
+    </div>
+  </footer>
+
+  <script>
+    function openLightbox(src, caption) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent = caption || 'Giao diện thực tế QS BRIDGE & ROAD AUTOMATION';
+      document.getElementById('imgLightbox').classList.add('open');
+    }
+    function closeLightbox() {
+      document.getElementById('imgLightbox').classList.remove('open');
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+    document.addEventListener('click', e => {
+      if (e.target && e.target.tagName === 'IMG' && e.target.dataset.zoomable === '1') {
+        openLightbox(e.target.src, e.target.alt);
+      }
+    });
+
+    async function refreshHeaderAuth() {
+      try {
+        const res = await fetch('/api/me');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.ok) return;
+        const u = data.user;
+        const box = document.getElementById('headerAuthBox');
+        const isAdmin = (u.roles || []).includes('SUPER_ADMIN');
+        const badge = u.unread_notifications > 0 ? ` (${u.unread_notifications})` : '';
+        box.innerHTML = `
+          ${isAdmin ? '<a href="/admin" class="btn btn-cyan btn-sm">Admin Portal</a>' : ''}
+          <a href="/account" class="btn btn-outline-light btn-sm">${u.full_name}${badge}</a>
+          <button class="btn btn-outline-light btn-sm" onclick="logoutPlatform()">Đăng xuất</button>
+        `;
+      } catch (e) {}
+    }
+    async function logoutPlatform() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.href = '/';
+    }
+    refreshHeaderAuth();
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

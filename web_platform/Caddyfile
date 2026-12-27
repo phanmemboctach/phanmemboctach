@@ -1,0 +1,16 @@
+# Automatic HTTPS Reverse Proxy for phanmemboctach.vn / phanmemboctach.com
+# Thay tên miền nếu bạn chọn .com hoặc .vn (mặc định phanmemboctach.vn)
+phanmemboctach.vn, www.phanmemboctach.vn {
+    encode zstd gzip
+    reverse_proxy web:8080 {
+        header_up X-Real-IP {remote_host}
+        header_up X-Forwarded-For {remote_host}
+        header_up X-Forwarded-Proto {scheme}
+    }
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập &amp; Khôi phục Mật khẩu — QS BRIDGE &amp; ROAD AUTOMATION{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <!-- 1. LOGIN CARD -->
+    <div class="form-card" id="loginCard">
+      <div class="section-eyebrow">XÁC THỰC TÀI KHOẢN ĐỒNG BỘ</div>
+      <h2 style="margin:0 0 6px 0;font-size:22px;color:#0F172A;">Đăng nhập hệ thống</h2>
+      <p style="margin:0 0 18px 0;font-size:13.5px;color:#64748B;">Sử dụng chung tài khoản cho Website và phần mềm Desktop Windows.</p>
+      <div id="loginAlert"></div>
+      <form id="loginForm" onsubmit="doLogin(event)">
+        <div class="form-group">
+          <label>Email đã đăng ký</label>
+          <input class="form-control" type="email" name="email" id="loginEmail" required placeholder="tenban@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Mật khẩu</label>
+          <input class="form-control" type="password" name="password" required placeholder="Nhập mật khẩu">
+        </div>
+        <div class="form-group" id="mfaGroup" style="display:none;">
+          <label>Mã xác thực 2 bước MFA (6 số từ Authenticator)</label>
+          <input class="form-control mono" name="mfa_code" maxlength="6" placeholder="000000">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit">Đăng nhập</button>
+      </form>
+      <div style="margin-top:16px;font-size:13px;display:flex;justify-content:space-between;gap:12px;">
+        <a href="/register">Chưa có tài khoản? Đăng ký</a>
+        <a href="#" onclick="showForgotCard(event)">Quên mật khẩu?</a>
+      </div>
+    </div>
+
+    <!-- 2. FORGOT PASSWORD REQUEST CARD -->
+    <div class="form-card" id="forgotCard" style="display:none;">
+      <div class="section-eyebrow">KHÔI PHỤC TÀI KHOẢN</div>
+      <h2 style="margin:0 0 6px 0;font-size:22px;color:#0F172A;">Quên mật khẩu?</h2>
+      <p style="margin:0 0 18px 0;font-size:13.5px;color:#64748B;">Nhập Email đã đăng ký. Hệ thống sẽ gửi liên kết đặt lại mật khẩu dùng một lần (hiệu lực 60 phút) vào hộp thư của bạn.</p>
+      <div id="forgotAlert"></div>
+      <form onsubmit="submitForgot(event)">
+        <div class="form-group">
+          <label>Email tài khoản</label>
+          <input class="form-control" type="email" id="forgotEmail" required placeholder="tenban@gmail.com">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit" id="btnSendReset">Gửi email khôi phục mật khẩu</button>
+      </form>
+      <div style="margin-top:16px;font-size:13px;text-align:center;">
+        <a href="#" onclick="showLoginCard(event)">← Quay lại đăng nhập</a>
+      </div>
+    </div>
+
+    <!-- 3. CONFIRM NEW PASSWORD CARD (FROM EMAIL LINK ?reset_token=...) -->
+    <div class="form-card" id="resetConfirmCard" style="display:none;">
+      <div class="section-eyebrow">ĐẶT LẠI MẬT KHẨU MỚI</div>
+      <h2 style="margin:0 0 6px 0;font-size:22px;color:#0F172A;">Tạo mật khẩu mới</h2>
+      <p style="margin:0 0 18px 0;font-size:13.5px;color:#64748B;">Mật khẩu mới sẽ được áp dụng đồng thời cho cả Website và phần mềm Desktop. Toàn bộ phiên đăng nhập cũ sẽ tự động đăng xuất để bảo mật.</p>
+      <div id="resetAlert"></div>
+      <form onsubmit="submitResetConfirm(event)">
+        <div class="form-group">
+          <label>Mật khẩu mới (tối thiểu 8 ký tự, gồm chữ và số)</label>
+          <input class="form-control" type="password" id="newResetPw" minlength="8" required placeholder="Nhập mật khẩu mới">
+        </div>
+        <div class="form-group">
+          <label>Xác nhận mật khẩu mới</label>
+          <input class="form-control" type="password" id="confirmResetPw" minlength="8" required placeholder="Nhập lại mật khẩu mới">
+        </div>
+        <button class="btn btn-primary" style="width:100%;" type="submit" id="btnConfirmReset">Lưu mật khẩu mới</button>
+      </form>
+      <div style="margin-top:16px;font-size:13px;text-align:center;">
+        <a href="/login">← Quay lại trang đăng nhập</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const urlParams = new URLSearchParams(window.location.search);
+  const resetToken = (urlParams.get('reset_token') || '').trim();
+  if (resetToken) {
+    document.getElementById('loginCard').style.display = 'none';
+    document.getElementById('resetConfirmCard').style.display = 'block';
+  } else if (urlParams.get('forgot') === '1') {
+    document.getElementById('loginCard').style.display = 'none';
+    document.getElementById('forgotCard').style.display = 'block';
+    const preEmail = urlParams.get('email') || '';
+    if (preEmail) document.getElementById('forgotEmail').value = preEmail;
+  }
+
+  function showForgotCard(ev) {
+    if (ev) ev.preventDefault();
+    document.getElementById('loginCard').style.display = 'none';
+    document.getElementById('resetConfirmCard').style.display = 'none';
+    document.getElementById('forgotCard').style.display = 'block';
+    const cur = document.getElementById('loginEmail').value.trim();
+    if (cur) document.getElementById('forgotEmail').value = cur;
+    document.getElementById('forgotEmail').focus();
+  }
+
+  function showLoginCard(ev) {
+    if (ev) ev.preventDefault();
+    document.getElementById('forgotCard').style.display = 'none';
+    document.getElementById('resetConfirmCard').style.display = 'none';
+    document.getElementById('loginCard').style.display = 'block';
+  }
+
+  async function doLogin(ev) {
+    ev.preventDefault();
+    const payload = Object.fromEntries(new FormData(ev.target).entries());
+    payload.client_type = 'WEB';
+    const res = await fetch('/api/auth/login', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const d = await res.json();
+    const box = document.getElementById('loginAlert');
+    if (d.mfa_required) {
+      document.getElementById('mfaGroup').style.display = 'block';
+      box.innerHTML = `<div class="alert alert-warning">${d.error}</div>`;
+      return;
+    }
+    if (!d.ok) {
+      box.innerHTML = `<div class="alert alert-danger">${d.error}</div>`;
+      return;
+    }
+    const roles = (d.user && d.user.roles) || [];
+    if (roles.includes('SUPER_ADMIN')) {
+      window.location.href = '/admin';
+    } else {
+      window.location.href = '/download';
+    }
+  }
+
+  async function submitForgot(ev) {
+    ev.preventDefault();
+    const email = document.getElementById('forgotEmail').value.trim();
+    const btn = document.getElementById('btnSendReset');
+    const box = document.getElementById('forgotAlert');
+    btn.disabled = true;
+    btn.textContent = 'Đang gửi email...';
+    try {
+      const res = await fetch('/api/auth/password-reset/request', {
+        method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email })
+      });
+      const d = await res.json();
+      if (res.ok && d.ok) {
+        box.innerHTML = `<div class="alert alert-success">✔ ${d.message} Vui lòng kiểm tra hộp thư (và mục Thư rác nếu chưa thấy).</div>`;
+      } else {
+        box.innerHTML = `<div class="alert alert-danger">${d.error || 'Không thể gửi email khôi phục.'}</div>`;
+      }
+    } catch (e) {
+      box.innerHTML = `<div class="alert alert-danger">Lỗi kết nối máy chủ.</div>`;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Gửi email khôi phục mật khẩu';
+    }
+  }
+
+  async function submitResetConfirm(ev) {
+    ev.preventDefault();
+    const new_password = document.getElementById('newResetPw').value;
+    const confirm_pw = document.getElementById('confirmResetPw').value;
+    const box = document.getElementById('resetAlert');
+    if (new_password !== confirm_pw) {
+      box.innerHTML = '<div class="alert alert-danger">Mật khẩu xác nhận không khớp.</div>';
+      return;
+    }
+    const btn = document.getElementById('btnConfirmReset');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/auth/password-reset/confirm', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({ token: resetToken, new_password })
+      });
+      const d = await res.json();
+      if (res.ok && d.ok) {
+        box.innerHTML = `<div class="alert alert-success">✔ ${d.message} Đang chuyển về trang đăng nhập...</div>`;
+        setTimeout(() => { window.location.href = '/login'; }, 1800);
+      } else {
+        box.innerHTML = `<div class="alert alert-danger">${d.error || 'Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.'}</div>`;
+      }
+    } catch (e) {
+      box.innerHTML = '<div class="alert alert-danger">Lỗi kết nối máy chủ.</div>';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+{% endblock %}

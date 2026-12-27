@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+{% block title %}QS BRIDGE &amp; ROAD AUTOMATION (PhanMemBocTach) — Phần mềm Bóc tách Khối lượng &amp; Dự toán Cầu Đường{% endblock %}
+{% block content %}
+<!-- HERO SECTION -->
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="hero-pill">● NỀN TẢNG KỸ THUẬT QS CẦU ĐƯỜNG CHUYÊN NGHIỆP</div>
+      <h1>Tự động hóa <span>Bóc tách Khối lượng</span> &amp; Dự toán Công trình Cầu Đường</h1>
+      <p class="hero-desc">
+        <strong>QS BRIDGE &amp; ROAD AUTOMATION</strong> giúp kỹ sư QS đọc trực tiếp bản vẽ trắc ngang PDF/CAD đa dự án,
+        dựng mô hình BIM 3D, xuất bảng khối lượng Excel <strong>100% công thức sống</strong>, lập Dự toán 34 Tỉnh/Thành mới
+        theo Thông tư 36/37/38/2026/TT-BXD và quản lý Tiến độ thi công chuẩn MS Project / 4D.
+      </p>
+      <div class="hero-cta">
+        <a href="/download" class="btn btn-primary btn-lg">Tải phần mềm Windows</a>
+        <a href="/features" class="btn btn-outline-light btn-lg">Khám phá 10 Module</a>
+      </div>
+      <div class="hero-specs">
+        <div class="hero-spec-item">
+          <span class="hero-spec-label">Phiên bản chính thức</span>
+          <span class="hero-spec-val mono">{{ 'v' + latest_release.version if latest_release else 'Sẵn sàng phát hành' }}</span>
+        </div>
+        <div class="hero-spec-item">
+          <span class="hero-spec-label">Hệ điều hành</span>
+          <span class="hero-spec-val">Windows 10 / 11 (64-bit)</span>
+        </div>
+        <div class="hero-spec-item">
+          <span class="hero-spec-label">Tiêu chuẩn Dự toán</span>
+          <span class="hero-spec-val">TT 36 / 37 / 38 / 2026-BXD</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen-window">
+      <div class="screen-window-bar">
+        <div class="win-dots"><span></span><span></span><span></span></div>
+        <span>QS BRIDGE &amp; ROAD AUTOMATION — BIM 3D &amp; Bóc tách Tuyến đường</span>
+        <span>Zoom ảnh ↗</span>
+      </div>
+      <img src="/static/images/screen_bim_3d_real.jpg" data-zoomable="1" alt="Giao diện thực tế QS BRIDGE &amp; ROAD AUTOMATION — Không gian BIM 3D Tuyến đường &amp; Trắc dọc/Trắc ngang">
+      <div class="screen-window-foot">
+        <span>Ảnh chụp thật 100% từ phần mềm Desktop Windows</span>
+        <span>Nhấn vào ảnh để phóng to toàn màn hình</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<section class="trust-bar">
+  <div class="container trust-grid">
+    <div class="trust-item">
+      <div class="trust-icon">PDF</div>
+      <div>
+        <div class="trust-title">Đọc Trắc ngang Đa dự án</div>
+        <div class="trust-sub">Nhận diện cọc, lý trình, diện tích S động</div>
+      </div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">fx</div>
+      <div>
+        <div class="trust-title">Excel 100% Công thức sống</div>
+        <div class="trust-sub">Tuyệt đối không số chết, dễ giải trình CĐT</div>
+      </div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">34T</div>
+      <div>
+        <div class="trust-title">Dự toán 34 Tỉnh/Thành mới</div>
+        <div class="trust-sub">Định mức &amp; Giá ca máy TT 36/37/38-2026</div>
+      </div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">SHA</div>
+      <div>
+        <div class="trust-title">Auto-Update An toàn</div>
+        <div class="trust-sub">Xác minh SHA-256, bảo toàn 100% dự án</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE WORKSPACE SHOWCASE -->
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">TRẢI NGHIỆM GIAO DIỆN THỰC TẾ</div>
+    <h2 class="section-title">Không gian làm việc thống nhất cho Kỹ sư QS Cầu Đường</h2>
+    <p class="section-sub">
+      Chuyển đổi mượt mà giữa Bóc tách Trắc ngang, Mô hình BIM 3D, QS Cầu, Dự toán Xây dựng và Tiến độ Thi công trên cùng một hồ sơ dự án. Nhấn vào từng phân hệ để xem ảnh thực tế.
+    </p>
+
+    <div class="showcase-tabs" id="showcaseTabs">
+      <button class="showcase-tab active" data-tab="tab-road">1. QS Đường &amp; Trắc ngang PDF</button>
+      <button class="showcase-tab" data-tab="tab-bim">2. BIM 3D Tuyến &amp; Cầu</button>
+      <button class="showcase-tab" data-tab="tab-bridge">3. QS Cầu &amp; Cấu kiện IFC</button>
+      <button class="showcase-tab" data-tab="tab-cost">4. Dự toán 34 Tỉnh (2026)</button>
+      <button class="showcase-tab" data-tab="tab-sched">5. Tiến độ MS Project &amp; 4D</button>
+    </div>
+
+    <div class="showcase-panel active" id="tab-road">
+      <div class="showcase-media">
+        <img src="/static/images/screen_qs_road.png" data-zoomable="1" alt="QS Đường — Ma trận trắc ngang chi tiết, kiểm soát lý trình và xuất Excel công thức sống">
+      </div>
+      <div class="showcase-body">
+        <div class="module-tag">QS ĐƯỜNG · PDF / CAD</div>
+        <h3>Bóc tách Trắc ngang PDF &amp; Ma trận Khối lượng</h3>
+        <p>Tự động phân vùng từng mặt cắt trắc ngang, nhận diện tên cọc, lý trình, diện tích đào/đắp/kết cấu và kiểm tra chéo tính liên tục toàn tuyến.</p>
+        <ul class="check-list">
+          <li>Tính toán phản ứng tức thì (Reactive) ngay khi sửa Lý trình hoặc Diện tích S.</li>
+          <li>Chèn hàng trên/dưới vị trí đang chọn, hỗ trợ Hoàn tác (Ctrl+Z) đầy đủ.</li>
+          <li>Xuất Excel 100% công thức sống <code class="mono">=IFERROR((F8+F9)/2*$E9,0)</code> và <code class="mono">=SUM(...)</code>.</li>
+          <li>Cô lập tuyệt đối dữ liệu giữa các dự án theo Project ID.</li>
+        </ul>
+        <a href="/features#qs-road" class="btn btn-primary btn-sm" style="align-self:flex-start;">Xem chi tiết QS Đường →</a>
+      </div>
+    </div>
+
+    <div class="showcase-panel" id="tab-bim">
+      <div class="showcase-media">
+        <img src="/static/images/screen_bim_3d_real.jpg" data-zoomable="1" alt="BIM 3D — Quản lý mô hình số tuyến đường, trắc dọc và mặt cắt ngang tỷ lệ 1:1">
+      </div>
+      <div class="showcase-body">
+        <div class="module-tag">BIM 3D · QUẢN LÝ MÔ HÌNH SỐ</div>
+        <h3>Không gian BIM 3D Tuyến đường &amp; Trắc dọc/Ngang</h3>
+        <p>Dựng mô hình 3D hành lang tuyến trực tiếp từ dữ liệu trắc ngang thực tế, tích hợp quản lý phiên bản mô hình số chuẩn ISO 19650.</p>
+        <ul class="check-list">
+          <li>Đồng bộ thời gian thực giữa mô hình 3D, biểu đồ Trắc dọc và Trắc ngang tỷ lệ 1:1.</li>
+          <li>Tích hợp cây mô hình BIM, đo khoảng cách 3D, mặt cắt động và ghim vấn đề BCF.</li>
+          <li>Hỗ trợ xem và đối chiếu cả hai hạng mục Đường và Cầu trong cùng một không gian.</li>
+        </ul>
+        <a href="/features#bim-3d" class="btn btn-primary btn-sm" style="align-self:flex-start;">Xem chi tiết BIM 3D →</a>
+      </div>
+    </div>
+
+    <div class="showcase-panel" id="tab-bridge">
+      <div class="showcase-media">
+        <img src="/static/images/screen_qs_bridge.png" data-zoomable="1" alt="QS Cầu — Đọc mô hình IFC, phân loại cấu kiện và tổng hợp khối lượng bê tông cầu">
+      </div>
+      <div class="showcase-body">
+        <div class="module-tag">QS CẦU · IFC / BIM</div>
+        <h3>Bóc tách Khối lượng Kết cấu Cầu từ Mô hình IFC</h3>
+        <p>Tự động phân tích cây cấu kiện cầu 3D (cọc khoan nhồi, bê tông lót, bệ trụ, thân trụ, xà mũ, dầm Super-T, bản mặt cầu) và tổng hợp BOQ chính xác.</p>
+        <ul class="check-list">
+          <li>Chọn cấu kiện trên cây hoặc click trực tiếp trên 3D để soi thể tích và kích thước hình học.</li>
+          <li>Phân loại tự động theo trụ/mố, nhịp cầu và hạng mục kết cấu.</li>
+          <li>Đồng bộ khối lượng trực tiếp sang phân hệ Dự toán Xây dựng.</li>
+        </ul>
+        <a href="/features#qs-bridge" class="btn btn-primary btn-sm" style="align-self:flex-start;">Xem chi tiết QS Cầu →</a>
+      </div>
+    </div>
+
+    <div class="showcase-panel" id="tab-cost">
+      <div class="showcase-media">
+        <img src="/static/images/screen_cost_estimate.png" data-zoomable="1" alt="Dự toán Xây dựng 2026 — 34 Tỉnh/Thành mới, TT 36/37/38/2026-BXD">
+      </div>
+      <div class="showcase-body">
+        <div class="module-tag">DỰ TOÁN · TT 36 / 37 / 38 / 2026</div>
+        <h3>Dự toán Xây dựng 34 Tỉnh/Thành mới (2026)</h3>
+        <p>Kết nối cơ sở dữ liệu định mức chính thống TT 38/2026, giá ca máy TT 37/2026 và bảng tỷ lệ chi phí nội suy TT 36/2026 theo 34 Tỉnh/Thành mới.</p>
+        <ul class="check-list">
+          <li>Tự động lấy khối lượng đã bóc tách sang Tiên lượng, chiết tính VL / NC / Ca máy minh bạch.</li>
+          <li>Hỗ trợ điều chỉnh linh hoạt thuế VAT (8% / 10%), vùng lương (NĐ 293/2025 &amp; NĐ 399/2026).</li>
+          <li>Xuất bộ hồ sơ Excel Dự toán nhiều sheet chuẩn (THKP, Tiên lượng, Chiết tính, Giá vật tư) 100% công thức sống.</li>
+        </ul>
+        <a href="/features#cost-estimate" class="btn btn-primary btn-sm" style="align-self:flex-start;">Xem chi tiết Dự toán →</a>
+      </div>
+    </div>
+
+    <div class="showcase-panel" id="tab-sched">
+      <div class="showcase-media">
+        <img src="/static/images/screen_schedule_msp.png" data-zoomable="1" alt="Tiến độ Thi công chuẩn MS Project / GXD — Kế hoạch, Thực tế, Đường găng CPM và 4D">
+      </div>
+      <div class="showcase-body">
+        <div class="module-tag">TIẾN ĐỘ · MS PROJECT / CPM / 4D</div>
+        <h3>Lập Tiến độ Thi công chuẩn MS Project &amp; Tổ chức 4D</h3>
+        <p>Quản lý tiến độ chi tiết từng ngày với Kế hoạch vs Thực tế, liên kết công việc FS/SS/FF, tự động tính đường găng CPM và mô phỏng tổ chức thi công 4D.</p>
+        <ul class="check-list">
+          <li>Kéo thả trực tiếp thanh Gantt, quản lý cấp cha/con WBS, lịch làm việc và Kanban.</li>
+          <li>Nhập / Xuất trực tiếp định dạng Microsoft Project (<code class="mono">.xml</code>) và Excel tiến độ.</li>
+          <li>Liên kết trực tiếp với khối lượng bóc tách và mô hình 3D tổ chức thi công 6 giai đoạn.</li>
+        </ul>
+        <a href="/features#schedule-4d" class="btn btn-primary btn-sm" style="align-self:flex-start;">Xem chi tiết Tiến độ →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE ENGINEERING TOOLS (UNIQUE VALUE ON WEBSITE) -->
+<section class="section section-white" id="web-tools">
+  <div class="container">
+    <div class="section-eyebrow">CÔNG CỤ KỸ THUẬT TRỰC TUYẾN MIỄN PHÍ</div>
+    <h2 class="section-title">Trải nghiệm nhanh lõi tính toán QS &amp; Tra cứu 34 Tỉnh/Thành 2026</h2>
+    <p class="section-sub">Dùng thử ngay hai tiện ích kỹ thuật trích trực tiếp từ lõi tính toán của QS BRIDGE &amp; ROAD AUTOMATION ngay trên trình duyệt.</p>
+
+    <div class="grid-2">
+      <!-- Tool 1: Cross-Section Reactive Volume Calculator -->
+      <div class="tool-card">
+        <div class="module-tag">TIỆN ÍCH 1 · TÍNH KHỐI LƯỢNG TRẮC NGANG</div>
+        <h3 style="margin:0 0 12px 0;">Tính nhanh Khối lượng Đào/Đắp &amp; Công thức Excel sống</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Lý trình cọc trước (m)</label>
+            <input type="number" step="0.01" class="form-control mono" id="calcKm1" value="154600" oninput="runQsCalc()">
+          </div>
+          <div class="form-group">
+            <label>Lý trình cọc sau (m)</label>
+            <input type="number" step="0.01" class="form-control mono" id="calcKm2" value="154620" oninput="runQsCalc()">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Diện tích mặt cắt S1 (m²)</label>
+            <input type="number" step="0.01" class="form-control mono" id="calcS1" value="42.65" oninput="runQsCalc()">
+          </div>
+          <div class="form-group">
+            <label>Diện tích mặt cắt S2 (m²)</label>
+            <input type="number" step="0.01" class="form-control mono" id="calcS2" value="58.35" oninput="runQsCalc()">
+          </div>
+        </div>
+        <div class="tool-output">
+          <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;">
+            <div>K/c lẻ L: <strong id="outL" class="mono" style="color:#FFFFFF;">20.00 m</strong></div>
+            <div>Khối lượng V: <span id="outV" class="big-num">1,010.00 m³</span></div>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid #334155;font-size:12px;color:#94A3B8;">
+            Công thức Excel sống phần mềm tự ghi vào ô <span class="mono" style="color:#7DD3FC;">fx</span>:
+            <div class="mono" style="color:#34D399;margin-top:4px;" id="outFx">=IFERROR((F8+F9)/2*$E9, 0) &nbsp;→&nbsp; (42.65 + 58.35)/2 × 20.00 = 1010.00</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tool 2: 34 Provinces & Regional Wage Lookup -->
+      <div class="tool-card">
+        <div class="module-tag">TIỆN ÍCH 2 · TRA CỨU DỰ TOÁN 2026</div>
+        <h3 style="margin:0 0 12px 0;">Tra cứu nhanh 34 Tỉnh/Thành mới &amp; Lương tối thiểu vùng</h3>
+        <div class="form-group">
+          <label>Tìm tỉnh / thành phố (theo cấu trúc 34 Tỉnh/Thành sáp nhập mới)</label>
+          <input type="text" class="form-control" id="provSearch" placeholder="Gõ tên tỉnh: VD Lâm Đồng, TP.HCM, Hà Nội, Đà Nẵng..." oninput="filterProvinces()">
+        </div>
+        <div style="max-height:178px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:6px;">
+          <table class="data-table" style="border:none;font-size:12.5px;">
+            <thead><tr><th>Mã</th><th>Tỉnh / Thành phố</th><th>Ghi chú sáp nhập</th></tr></thead>
+            <tbody id="provTbody"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:#475569;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+          <span><strong>NĐ 293/2025 (2026):</strong> V1: 5.31tr · V2: 4.73tr · V3: 4.14tr · V4: 3.70tr</span>
+          <span><strong>NĐ 399/2026 (2027):</strong> V1: 5.70tr · V2: 5.08tr</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BEFORE VS AFTER COMPARISON -->
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">HIỆU QUẢ THỰC TẾ CHO ĐỘI NGŨ QS</div>
+    <h2 class="section-title">So sánh Quy trình Truyền thống vs QS BRIDGE &amp; ROAD AUTOMATION</h2>
+    <p class="section-sub">Giải quyết trực diện các điểm nghẽn tốn thời gian và dễ phát sinh sai sót nhất trong công tác bóc tách khối lượng &amp; lập dự toán cầu đường.</p>
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:24%;">Công đoạn nghiệp vụ</th>
+          <th style="width:36%;">Quy trình thủ công truyền thống</th>
+          <th style="width:40%;">Với QS BRIDGE &amp; ROAD AUTOMATION</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Bóc tách trắc ngang PDF</strong></td>
+          <td>Đọc mắt từng mặt cắt, gõ tay số liệu diện tích và lý trình vào Excel, dễ nhầm dòng khi tuyến dài hàng trăm cọc.</td>
+          <td><strong>Tự động phân vùng &amp; trích xuất</strong> cọc, lý trình, diện tích S; gắn cảnh báo kiểm tra ngay tại các vị trí bất thường.</td>
+        </tr>
+        <tr>
+          <td><strong>Cập nhật khi đổi thiết kế</strong></td>
+          <td>Sửa 1 cọc hoặc khoảng cách lẻ phải dò sửa lại hàng loạt công thức khối lượng và bảng tổng hợp BOQ.</td>
+          <td><strong>Tính toán phản ứng tức thì:</strong> sửa lý trình/diện tích tự động cập nhật K/c lẻ L, toàn bộ khối lượng V và BOQ.</td>
+        </tr>
+        <tr>
+          <td><strong>Giải trình file Excel với CĐT</strong></td>
+          <td>Dễ bị lỗi gãy link hoặc để số chết khó truy xuất nguồn gốc từng mặt cắt.</td>
+          <td><strong>Xuất Excel 100% công thức sống</strong> kèm bảng đối chiếu kiểm toán PDF – Excel và nhật ký Audit Trail.</td>
+        </tr>
+        <tr>
+          <td><strong>Lập Dự toán 34 Tỉnh/Thành</strong></td>
+          <td>Tra cứu thủ công từng mã định mức, dễ nhầm vùng lương, tỷ lệ chi phí chung và giá ca máy.</td>
+          <td><strong>Tích hợp CSDL TT 36/37/38/2026-BXD</strong>, tự động ánh xạ khối lượng sang Tiên lượng, Chiết tính và Tổng hợp kinh phí.</td>
+        </tr>
+        <tr>
+          <td><strong>Cập nhật phiên bản mới</strong></td>
+          <td>Gửi file thủ công qua Zalo/Drive, người dùng phải gỡ cài lại và dễ ghi đè mất dữ liệu dự án cũ.</td>
+          <td><strong>Auto-Update xác minh SHA-256</strong> có Admin phê duyệt, tự nâng cấp trực tiếp và bảo toàn 100% dự án cục bộ.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 4-STEP ACTIVATION & AUTO-UPDATE WORKFLOW -->
+<section class="section">
+  <div class="container">
+    <div class="section-eyebrow">QUY TRÌNH SỬ DỤNG &amp; BẢO MẬT</div>
+    <h2 class="section-title">4 bước bắt đầu làm việc với QS BRIDGE &amp; ROAD AUTOMATION</h2>
+    <p class="section-sub">Hệ thống xác thực đồng bộ giữa Website và ứng dụng Windows đảm bảo an toàn bản quyền, quản lý thiết bị chặt chẽ và cập nhật tự động không gián đoạn.</p>
+    <div class="grid-4">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h3>Đăng ký &amp; Xác thực Email</h3>
+        <p>Tạo tài khoản bằng Email cá nhân/công ty và xác nhận liên kết bảo mật một lần trong hộp thư.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h3>Admin Phê duyệt</h3>
+        <p>Quản trị viên nhận thông báo tức thì và phê duyệt tài khoản để mở quyền tải bộ cài chính thức.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h3>Tải &amp; Đăng nhập Desktop</h3>
+        <p>Tải bộ cài có xác minh SHA-256 và đăng nhập trực tiếp trên phần mềm Windows bằng đúng Email đã đăng ký.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <h3>Cập nhật Tự động</h3>
+        <p>Khi có bản build mới, nhấn "Cập nhật lại" ngay trong phần mềm — Admin duyệt là tự nâng cấp không cần cài lại.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="section section-dark" style="padding:52px 0;">
+  <div class="container" style="display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap;">
+    <div>
+      <div class="section-eyebrow">SẴN SÀNG TRIỂN KHAI CHO DỰ ÁN CỦA BẠN</div>
+      <h2 class="section-title" style="margin-bottom:6px;">Đăng ký tài khoản để tải bản chính thức ngay hôm nay</h2>
+      <p style="margin:0;color:#94A3B8;font-size:14.5px;">Tài khoản đồng bộ giữa Website và ứng dụng Desktop Windows. Bảo toàn 100% dữ liệu dự án cục bộ trên máy kỹ sư.</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a href="/register" class="btn btn-primary btn-lg">Đăng ký tài khoản ngay</a>
+      <a href="/support" class="btn btn-outline-light btn-lg">Xem hướng dẫn cài đặt</a>
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.querySelectorAll('#showcaseTabs .showcase-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#showcaseTabs .showcase-tab').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.showcase-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      const target = document.getElementById(btn.dataset.tab);
+      if (target) target.classList.add('active');
+    });
+  });
+
+  function runQsCalc() {
+    const km1 = parseFloat(document.getElementById('calcKm1').value) || 0;
+    const km2 = parseFloat(document.getElementById('calcKm2').value) || 0;
+    const s1 = parseFloat(document.getElementById('calcS1').value) || 0;
+    const s2 = parseFloat(document.getElementById('calcS2').value) || 0;
+    const L = Math.abs(km2 - km1);
+    const V = ((s1 + s2) / 2) * L;
+    document.getElementById('outL').textContent = L.toFixed(2) + ' m';
+    document.getElementById('outV').textContent = V.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' m³';
+    document.getElementById('outFx').textContent = `=IFERROR((F8+F9)/2*$E9, 0)  →  (${s1.toFixed(2)} + ${s2.toFixed(2)})/2 × ${L.toFixed(2)} = ${V.toFixed(2)}`;
+  }
+
+  const PROVINCES_34 = [
+    ['VN-HN', 'Thành phố Hà Nội', 'Giữ nguyên'],
+    ['VN-HCM', 'Thành phố Hồ Chí Minh', 'TP.HCM + Bình Dương + BR-VT'],
+    ['VN-HP', 'Thành phố Hải Phòng', 'Hải Phòng + Hải Dương'],
+    ['VN-DN', 'Thành phố Đà Nẵng', 'Đà Nẵng + Quảng Nam'],
+    ['VN-HUE', 'Thành phố Huế', 'Giữ nguyên'],
+    ['VN-CT', 'Thành phố Cần Thơ', 'Cần Thơ + Sóc Trăng + Hậu Giang'],
+    ['VN-LD', 'Tỉnh Lâm Đồng', 'Lâm Đồng + Đắk Nông + Bình Thuận'],
+    ['VN-KH', 'Tỉnh Khánh Hòa', 'Khánh Hòa + Ninh Thuận'],
+    ['VN-DNI', 'Tỉnh Đồng Nai', 'Đồng Nai + Bình Phước'],
+    ['VN-BN', 'Tỉnh Bắc Ninh', 'Bắc Ninh + Bắc Giang'],
+    ['VN-PT', 'Tỉnh Phú Thọ', 'Phú Thọ + Vĩnh Phúc + Hòa Bình'],
+    ['VN-LC', 'Tỉnh Lào Cai', 'Lào Cai + Yên Bái'],
+    ['VN-TN', 'Tỉnh Thái Nguyên', 'Thái Nguyên + Bắc Kạn'],
+    ['VN-TQ', 'Tỉnh Tuyên Quang', 'Tuyên Quang + Hà Giang'],
+    ['VN-NB', 'Tỉnh Ninh Bình', 'Ninh Bình + Hà Nam + Nam Định'],
+    ['VN-HY', 'Tỉnh Hưng Yên', 'Hưng Yên + Thái Bình'],
+    ['VN-GL', 'Tỉnh Gia Lai', 'Gia Lai + Bình Định'],
+    ['VN-DL', 'Tỉnh Đắk Lắk', 'Đắk Lắk + Phú Yên'],
+    ['VN-QNG', 'Tỉnh Quảng Ngãi', 'Quảng Ngãi + Kon Tum'],
+    ['VN-QT', 'Tỉnh Quảng Trị', 'Quảng Trị + Quảng Bình'],
+    ['VN-AG', 'Tỉnh An Giang', 'An Giang + Kiên Giang'],
+    ['VN-DT', 'Tỉnh Đồng Tháp', 'Đồng Tháp + Tiền Giang'],
+    ['VN-VL', 'Tỉnh Vĩnh Long', 'Vĩnh Long + Bến Tre + Trà Vinh'],
+    ['VN-TN2', 'Tỉnh Tây Ninh', 'Tây Ninh + Long An'],
+    ['VN-CM', 'Tỉnh Cà Mau', 'Cà Mau + Bạc Liêu'],
+    ['VN-QN', 'Tỉnh Quảng Ninh', 'Giữ nguyên'],
+    ['VN-TH', 'Tỉnh Thanh Hóa', 'Giữ nguyên'],
+    ['VN-NA', 'Tỉnh Nghệ An', 'Giữ nguyên'],
+    ['VN-HT', 'Tỉnh Hà Tĩnh', 'Giữ nguyên'],
+    ['VN-LS', 'Tỉnh Lạng Sơn', 'Giữ nguyên'],
+    ['VN-CB', 'Tỉnh Cao Bằng', 'Giữ nguyên'],
+    ['VN-SL', 'Tỉnh Sơn La', 'Giữ nguyên'],
+    ['VN-DB', 'Tỉnh Điện Biên', 'Giữ nguyên'],
+    ['VN-LCH', 'Tỉnh Lai Châu', 'Giữ nguyên'],
+  ];
+  function filterProvinces() {
+    const q = (document.getElementById('provSearch').value || '').toLowerCase().trim();
+    const list = PROVINCES_34.filter(p => !q || p[0].toLowerCase().includes(q) || p[1].toLowerCase().includes(q) || p[2].toLowerCase().includes(q));
+    document.getElementById('provTbody').innerHTML = list.map(p =>
+      `<tr><td class="mono">${p[0]}</td><td><strong>${p[1]}</strong></td><td style="color:#64748B;">${p[2]}</td></tr>`
+    ).join('') || '<tr><td colspan="3" style="text-align:center;color:#64748B;">Không tìm thấy tỉnh phù hợp.</td></tr>';
+  }
+  runQsCalc();
+  filterProvinces();
+</script>
+{% endblock %}

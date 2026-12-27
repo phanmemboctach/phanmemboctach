@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Phiên bản &amp; Lịch sử phát hành — QS BRIDGE &amp; ROAD AUTOMATION{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Phiên bản Phát hành Chính thức</h2>
+    <p class="section-sub">Chỉ hiển thị các phiên bản đã vượt qua kiểm thử và được Quản trị viên xác nhận phát hành (Published).</p>
+
+    {% if releases %}
+      {% for rel in releases %}
+      <div class="panel" style="margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border-bottom:1px solid #E2E8F0;padding-bottom:12px;margin-bottom:14px;">
+          <div>
+            <span style="font-size:19px;font-weight:700;color:#202A36;">Phiên bản {{ rel.version }}</span>
+            {% if rel.is_latest %}<span class="badge badge-published" style="margin-left:8px;">Mới nhất</span>{% endif %}
+            {% if rel.is_mandatory %}<span class="badge badge-rejected" style="margin-left:6px;">Cập nhật bắt buộc</span>{% endif %}
+            <div style="font-size:12.5px;color:#5A6778;margin-top:4px;">
+              Build: <span class="mono">{{ rel.build_number }}</span> · Ngày phát hành: {{ rel.published_at or '—' }} · Hệ điều hành: {{ rel.os_support }}
+            </div>
+          </div>
+          <a href="/download" class="btn btn-primary btn-sm">Tải phiên bản này</a>
+        </div>
+
+        {% if rel.files %}
+        <div style="background:#F8FAFC;border:1px solid #E2E8F0;padding:10px 14px;margin-bottom:14px;font-size:12.5px;">
+          <strong>Bộ cài:</strong> <span class="mono">{{ rel.files[0].filename }}</span>
+          · <strong>Dung lượng:</strong> {{ rel.files[0].file_size_label }}
+          · <strong>SHA-256:</strong> <span class="mono">{{ rel.files[0].sha256_hex }}</span>
+        </div>
+        {% endif %}
+
+        <div class="grid-2">
+          <div>
+            <h4 style="margin:0 0 6px 0;font-size:13.5px;color:#202A36;">Tính năng mới &amp; Cải tiến</h4>
+            <p style="white-space:pre-line;font-size:13px;">{{ rel.notes.new_features or '—' }}</p>
+            {% if rel.notes.improvements %}
+            <p style="white-space:pre-line;font-size:13px;">{{ rel.notes.improvements }}</p>
+            {% endif %}
+          </div>
+          <div>
+            <h4 style="margin:0 0 6px 0;font-size:13.5px;color:#202A36;">Lỗi đã sửa &amp; Yêu cầu hệ thống</h4>
+            <p style="white-space:pre-line;font-size:13px;">{{ rel.notes.bug_fixes or '—' }}</p>
+            <p style="font-size:12.5px;color:#5A6778;"><strong>Yêu cầu:</strong> {{ rel.system_requirements }}</p>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="panel">
+        <h3>Chưa có phiên bản nào được phát hành công khai</h3>
+        <p>Quản trị viên cần upload bộ cài và xác nhận <strong>Published</strong> tại Software Release Center.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

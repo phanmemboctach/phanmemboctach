@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Tải phần mềm — QS BRIDGE &amp; ROAD AUTOMATION{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Cổng Tải Phần Mềm Chính Thức</h2>
+    <p class="section-sub">
+      Bộ cài đặt được lưu trữ riêng tư và bảo vệ bằng đường dẫn ký số có thời hạn. Chỉ tài khoản đã xác thực email và được Admin phê duyệt mới có quyền tải.
+    </p>
+
+    <div id="downloadStateBox" class="panel">
+      <p>Đang kiểm tra trạng thái xác thực tài khoản...</p>
+    </div>
+
+    {% if latest_release %}
+    <div class="panel" style="margin-top:20px;">
+      <h3>Thông tin gói cài đặt mới nhất — Phiên bản {{ latest_release.version }}</h3>
+      <table class="data-table" style="margin-top:10px;">
+        <tbody>
+          <tr><th style="width:220px;">Tên phần mềm</th><td>QS BRIDGE &amp; ROAD AUTOMATION</td></tr>
+          <tr><th>Phiên bản / Build</th><td class="mono">{{ latest_release.version }} (Build {{ latest_release.build_number }})</td></tr>
+          <tr><th>Hệ điều hành hỗ trợ</th><td>{{ latest_release.os_support }}</td></tr>
+          {% if latest_release.files %}
+          <tr><th>Tên file bộ cài</th><td class="mono">{{ latest_release.files[0].filename }} ({{ latest_release.files[0].file_size_label }})</td></tr>
+          <tr><th>Mã kiểm tra SHA-256</th><td class="mono" style="word-break:break-all;">{{ latest_release.files[0].sha256_hex }}</td></tr>
+          {% endif %}
+          <tr><th>Yêu cầu hệ thống</th><td>{{ latest_release.system_requirements }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  const LATEST_RELEASE_ID = {{ (latest_release.id if latest_release else '') | tojson }};
+  const LATEST_VERSION = {{ (latest_release.version if latest_release else '') | tojson }};
+
+  async function initDownloadGate() {
+    const box = document.getElementById('downloadStateBox');
+    try {
+      const res = await fetch('/api/me');
+      if (res.status === 401) {
+        box.innerHTML = `
+          <div class="alert">
+            <strong>Yêu cầu đăng nhập:</strong> Vui lòng đăng nhập hoặc đăng ký tài khoản để kiểm tra quyền tải phần mềm.
+          </div>
+          <div style="display:flex;gap:10px;">
+            <a href="/login" class="btn btn-primary">Đăng nhập</a>
+            <a href="/register" class="btn btn-outline">Đăng ký tài khoản mới</a>
+          </div>`;
+        return;
+      }
+      const data = await res.json();
+      if (!data.ok) {
+        box.innerHTML = `<div class="alert alert-danger">${data.error || 'Không thể xác thực tài khoản.'}</div>`;
+        return;
+      }
+      const u = data.user;
+      if (u.status === 'PENDING_EMAIL') {
+        box.innerHTML = `
+          <div class="alert alert-warning">
+            <strong>Trạng thái: CHỜ XÁC THỰC EMAIL (PENDING_EMAIL)</strong><br>
+            Vui lòng mở hộp thư <b>${u.email}</b> và nhấn liên kết xác thực trước khi chờ Admin phê duyệt.
+          </div>
+          <button class="btn btn-outline" onclick="resendVerify('${u.email}')">Gửi lại email xác thực</button>`;
+        return;
+      }
+      if (u.status === 'PENDING_APPROVAL') {
+        box.innerHTML = `
+          <div class="alert alert-warning">
+            <strong>Trạng thái: ĐANG CHỜ ADMIN PHÊ DUYỆT (PENDING_APPROVAL)</strong><br>
+            Email của bạn đã được xác thực. Tài khoản đang nằm trong hàng đợi xét duyệt của Quản trị viên. Bạn sẽ nhận email ngay khi được duyệt.
+          </div>`;
+        return;
+      }
+      if (u.status === 'APPROVED' || u.status === 'ACTIVE') {
+        if (!LATEST_RELEASE_ID) {
+          box.innerHTML = `<div class="alert">Tài khoản <b>${u.email}</b> (${u.status}) đã được kích hoạt, nhưng hiện chưa có phiên bản bộ cài nào được phát hành (Published).</div>`;
+          return;
+        }
+        box.innerHTML = `
+          <div class="alert alert-success">
+            <strong>Tài khoản đã được kích hoạt (${u.status})</strong> — Xin chào <b>${u.full_name}</b> (${u.email}). Bạn có quyền tải phiên bản mới nhất <b>${LATEST_VERSION}</b>.
+          </div>
+          <button class="btn btn-primary" id="btnStartDownload" onclick="requestSignedDownload()">⬇ Tải bộ cài chính thức (${LATEST_VERSION})</button>
+          <div id="dlMsg" style="margin-top:10px;font-size:13px;"></div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="alert alert-danger">
+          <strong>Tài khoản không có quyền tải (${u.status})</strong><br>
+          ${u.rejection_reason || 'Tài khoản đã bị từ chối, tạm khóa hoặc thu hồi quyền sử dụng. Vui lòng liên hệ Admin.'}
+        </div>`;
+    } catch (e) {
+      box.innerHTML = `<div class="alert alert-danger">Lỗi kết nối máy chủ: ${e}</div>`;
+    }
+  }
+
+  async function requestSignedDownload() {
+    const btn = document.getElementById('btnStartDownload');
+    const msg = document.getElementById('dlMsg');
+    btn.disabled = true;
+    msg.textContent = 'Đang tạo liên kết tải bảo mật có thời hạn...';
+    try {
+      const res = await fetch(`/api/downloads/request/${LATEST_RELEASE_ID}`, { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok) {
+        msg.innerHTML = `<span style="color:#C53030;">${data.error}</span>`;
+        btn.disabled = false;
+        return;
+      }
+      msg.innerHTML = `Liên kết tải hợp lệ trong ${data.expires_in_seconds} giây · SHA-256: <span class="mono">${data.sha256_hex}</span>`;
+      window.location.href = data.download_url;
+      setTimeout(() => { btn.disabled = false; }, 2500);
+    } catch (e) {
+      msg.textContent = 'Lỗi tạo liên kết tải.';
+      btn.disabled = false;
+    }
+  }
+
+  async function resendVerify(email) {
+    const res = await fetch('/api/auth/resend-verification', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ email })
+    });
+    const d = await res.json();
+    alert(d.message || d.error);
+  }
+  initDownloadGate();
+</script>
+{% endblock %}

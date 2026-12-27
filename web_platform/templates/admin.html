@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Portal &amp; Software Release Center — QS BRIDGE &amp; ROAD AUTOMATION</title>
+  <link rel="stylesheet" href="/static/css/site.css">
+  <style>
+    body { background: #EEF2F6; }
+    .admin-shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    .admin-sidebar {
+      background: #202A36;
+      color: #CBD5E1;
+      border-right: 1px solid #334155;
+      display: flex;
+      flex-direction: column;
+    }
+    .admin-brand {
+      padding: 16px 18px;
+      border-bottom: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .admin-brand img { width: 28px; height: 28px; }
+    .side-group { padding: 12px 16px 4px 16px; font-size: 10.5px; font-weight: 700; color: #7E92A8; letter-spacing: 0.8px; text-transform: uppercase; }
+    .side-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      color: #D7E1EC;
+      padding: 9px 18px;
+      font-size: 13px;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+    }
+    .side-item:hover { background: #293544; color: #FFFFFF; }
+    .side-item.active { background: #293544; color: #FFFFFF; border-left-color: #168E9F; font-weight: 600; }
+    .admin-main { display: flex; flex-direction: column; min-width: 0; }
+    .admin-topbar {
+      background: #FFFFFF;
+      border-bottom: 1px solid #D5DCE4;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .admin-content { padding: 22px 24px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .kpi-card { background: #FFFFFF; border: 1px solid #D5DCE4; padding: 14px 16px; border-top: 3px solid #2868B2; }
+    .kpi-label { font-size: 12px; color: #5A6778; font-weight: 600; }
+    .kpi-val { font-size: 24px; font-weight: 700; color: #202A36; margin-top: 4px; }
+    .view-pane { display: none; }
+    .view-pane.active { display: block; }
+    .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+    @media (max-width: 1000px) {
+      .admin-shell { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+<div class="admin-shell">
+  <aside class="admin-sidebar">
+    <div class="admin-brand">
+      <img src="/static/images/logo_qs.png" alt="Logo">
+      <div>QS ADMIN PORTAL<div style="font-size:10px;color:#7DD3FC;font-weight:500;">CONTROL &amp; RELEASE CENTER</div></div>
+    </div>
+
+    <div class="side-group">Điều hành</div>
+    <button class="side-item active" onclick="showPane('overview', this)">1. Tổng quan</button>
+
+    <div class="side-group">Người dùng &amp; Quyền</div>
+    <button class="side-item" onclick="showPane('users', this)">2. Quản lý người dùng</button>
+    <button class="side-item" onclick="showPane('approvals', this)">3. Phê duyệt tài khoản</button>
+    <button class="side-item" onclick="showPane('roles', this)">4. Phân quyền (RBAC)</button>
+    <button class="side-item" onclick="showPane('devices', this)">5. Quản lý thiết bị</button>
+
+    <div class="side-group">Phân phối phần mềm</div>
+    <button class="side-item" onclick="showPane('releases', this)">6. Software Release Center</button>
+    <button class="side-item" onclick="showPane('upload', this)">7. Upload bộ cài mới</button>
+
+    <div class="side-group">Vận hành &amp; Bảo mật</div>
+    <button class="side-item" onclick="showPane('notifications', this)">8. Thông báo tập trung</button>
+    <button class="side-item" onclick="showPane('audit', this)">9. Nhật ký bảo mật (Audit)</button>
+    <button class="side-item" onclick="showPane('tickets', this)">10. Yêu cầu hỗ trợ</button>
+    <button class="side-item" onclick="showPane('settings', this)">11. Cấu hình hệ thống</button>
+
+    <div style="margin-top:auto;padding:14px 16px;border-top:1px solid #334155;">
+      <a href="/" class="btn btn-outline-light btn-sm" style="width:100%;margin-bottom:8px;">← Về Website chính thức</a>
+      <button class="btn btn-danger btn-sm" style="width:100%;" onclick="adminLogout()">Đăng xuất</button>
+    </div>
+  </aside>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <strong id="paneTitle" style="font-size:16px;color:#202A36;">Tổng quan hệ sinh thái</strong>
+      </div>
+      <div id="adminUserBadge" style="font-size:13px;color:#334155;">Đang kiểm tra quyền Admin...</div>
+    </div>
+
+    <div class="admin-content">
+      <div id="globalAdminAlert"></div>
+
+      <!-- 1. OVERVIEW -->
+      <section id="pane-overview" class="view-pane active">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Lịch sử phát hành gần đây</h3>
+            <div id="overviewReleases"></div>
+          </div>
+          <div class="panel">
+            <h3>Nhật ký hoạt động bảo mật gần nhất</h3>
+            <div id="overviewAudits"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. USERS -->
+      <section id="pane-users" class="view-pane">
+        <div class="toolbar">
+          <input class="form-control" id="userSearch" style="max-width:280px;" placeholder="Tìm họ tên, email, đơn vị..." oninput="loadUsers()">
+          <select class="form-control" id="userStatusFilter" style="max-width:200px;" onchange="loadUsers()">
+            <option value="ALL">Tất cả trạng thái</option>
+            <option value="PENDING_APPROVAL">Chờ duyệt (PENDING_APPROVAL)</option>
+            <option value="PENDING_EMAIL">Chờ xác thực email</option>
+            <option value="APPROVED">Đã duyệt (APPROVED)</option>
+            <option value="SUSPENDED">Tạm khóa (SUSPENDED)</option>
+            <option value="REVOKED">Thu hồi (REVOKED)</option>
+            <option value="REJECTED">Từ chối (REJECTED)</option>
+          </select>
+          <a href="/api/admin/users/export.csv" class="btn btn-outline btn-sm">Xuất báo cáo CSV</a>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>STT</th><th>Họ và tên</th><th>Email</th><th>Đơn vị</th><th>Ngày ĐK</th>
+                <th>Email</th><th>Trạng thái</th><th>Vai trò</th><th>Phiên bản</th><th>Thiết bị</th><th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 3. APPROVAL QUEUE -->
+      <section id="pane-approvals" class="view-pane">
+        <div class="panel">
+          <h3>Hàng đợi Phê duyệt Tài khoản (Đã xác thực Email)</h3>
+          <table class="data-table" style="margin-top:12px;">
+            <thead><tr><th>STT</th><th>Họ và tên</th><th>Email</th><th>Đơn vị</th><th>Ngày đăng ký</th><th>Quyết định</th></tr></thead>
+            <tbody id="approvalsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. ROLES -->
+      <section id="pane-roles" class="view-pane">
+        <div class="panel">
+          <h3>Quản lý Quyền sử dụng &amp; Giới hạn thiết bị</h3>
+          <p>Hệ thống áp dụng chính sách <strong>1 Admin duy nhất (Chủ sở hữu)</strong>; tất cả các tài khoản khác đều là <strong>USER</strong> (người dùng phần mềm) và chỉ được điều chỉnh giới hạn thiết bị.</p>
+          <table class="data-table" style="margin-top:12px;">
+            <thead><tr><th>Email</th><th>Họ và tên</th><th>Vai trò</th><th>Giới hạn thiết bị</th><th>Cập nhật</th></tr></thead>
+            <tbody id="rolesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. DEVICES -->
+      <section id="pane-devices" class="view-pane">
+        <div class="panel">
+          <h3>Quản lý Thiết bị Desktop đã kích hoạt</h3>
+          <table class="data-table" style="margin-top:12px;">
+            <thead><tr><th>Người dùng</th><th>Tên thiết bị</th><th>Device ID</th><th>HĐH</th><th>Phiên bản</th><th>Trạng thái</th><th>Hoạt động cuối</th><th>Thao tác</th></tr></thead>
+            <tbody id="devicesTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. SOFTWARE RELEASE CENTER -->
+      <section id="pane-releases" class="view-pane">
+        <div class="toolbar">
+          <button class="btn btn-primary btn-sm" onclick="showPane('upload')">+ Upload bản build mới</button>
+          <button class="btn btn-outline btn-sm" onclick="loadReleases()">Làm mới danh sách</button>
+        </div>
+        <div id="releasesListBox"></div>
+        <div class="panel" style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <h3 style="margin:0;">Yêu cầu Cập nhật Phiên bản từ Người dùng (Chờ Admin phê duyệt)</h3>
+            <button class="btn btn-outline btn-sm" onclick="loadUpdateRequests()">Làm mới</button>
+          </div>
+          <table class="data-table">
+            <thead><tr><th>Người dùng</th><th>Thiết bị</th><th>Nâng cấp</th><th>Trạng thái</th><th>Thời gian</th><th>Thao tác</th></tr></thead>
+            <tbody id="updateReqsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. UPLOAD RELEASE -->
+      <section id="pane-upload" class="view-pane">
+        <div class="panel" style="max-width:760px;">
+          <h3>Upload Bộ cài &amp; Khởi tạo Phiên bản Mới</h3>
+          <p>File bộ cài được lưu trong kho riêng tư, tự động tính mã kiểm tra SHA-256 và đặt trạng thái <strong>DRAFT / TESTING</strong> cho tới khi Super Admin nhấn <strong>Published</strong>.</p>
+          <div id="uploadAlert"></div>
+          <form id="uploadForm" onsubmit="uploadRelease(event)">
+            <div class="grid-2">
+              <div class="form-group"><label>Phiên bản (SemVer, VD: 15.1.0) *</label><input class="form-control mono" name="version" required></div>
+              <div class="form-group"><label>Build Number</label><input class="form-control mono" name="build_number" placeholder="VD: 20261227.01"></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label>Loại bộ cài</label>
+                <select class="form-control" name="file_type">
+                  <option value="PORTABLE_ZIP">Gói Portable ZIP (.zip)</option>
+                  <option value="INSTALLER">Bộ cài Windows (.exe / .msi)</option>
+                  <option value="UPDATER_PATCH">Bản cập nhật (.zip)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Trạng thái khởi tạo</label>
+                <select class="form-control" name="status">
+                  <option value="DRAFT">DRAFT (Nháp)</option>
+                  <option value="TESTING">TESTING (Kiểm thử nội bộ)</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label>Chọn tệp bộ cài (.zip / .exe) *</label><input class="form-control" type="file" name="file" required></div>
+            <div class="form-group"><label>Tính năng mới</label><textarea class="form-control" name="new_features" rows="2"></textarea></div>
+            <div class="form-group"><label>Cải tiến</label><textarea class="form-control" name="improvements" rows="2"></textarea></div>
+            <div class="form-group"><label>Lỗi đã sửa</label><textarea class="form-control" name="bug_fixes" rows="2"></textarea></div>
+            <div class="form-group">
+              <label><input type="checkbox" name="is_mandatory" value="true"> Đánh dấu là bản cập nhật bảo mật bắt buộc (Mandatory Update)</label>
+            </div>
+            <button class="btn btn-primary" type="submit" id="btnUploadSubmit">Upload lên kho bảo mật</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 8. NOTIFICATIONS -->
+      <section id="pane-notifications" class="view-pane">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Gửi Thông báo Tập trung (Email + Web + Desktop)</h3>
+            <div id="notifAlert"></div>
+            <form onsubmit="sendNotification(event)">
+              <div class="form-group"><label>Tiêu đề *</label><input class="form-control" name="title" required></div>
+              <div class="grid-2">
+                <div class="form-group">
+                  <label>Loại thông báo</label>
+                  <select class="form-control" name="notif_type">
+                    <option value="NEW_VERSION">Có phiên bản mới</option>
+                    <option value="MANDATORY_UPDATE">Cập nhật bắt buộc</option>
+                    <option value="MAINTENANCE">Bảo trì hệ thống</option>
+                    <option value="IMPORTANT">Thông báo quan trọng</option>
+                    <option value="SECURITY">Thông báo bảo mật</option>
+                    <option value="DEPRECATION">Ngừng hỗ trợ bản cũ</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>Đối tượng nhận</label>
+                  <select class="form-control" name="target_scope">
+                    <option value="APPROVED">Người dùng đã được duyệt</option>
+                    <option value="ALL">Tất cả người dùng</option>
+                    <option value="BY_VERSION">Theo phiên bản cụ thể</option>
+                    <option value="BY_STATUS">Theo trạng thái tài khoản</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label>Bộ lọc phụ (nhập phiên bản VD 15.0.0 hoặc trạng thái nếu cần)</label><input class="form-control" name="target_filter"></div>
+              <div class="form-group"><label>Nội dung thông báo *</label><textarea class="form-control" name="body" rows="4" required></textarea></div>
+              <button class="btn btn-primary" type="submit">Phát hành Thông báo</button>
+            </form>
+          </div>
+          <div class="panel">
+            <h3>Lịch sử Thông báo đã gửi</h3>
+            <div id="notifHistoryBox"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. AUDIT LOGS -->
+      <section id="pane-audit" class="view-pane">
+        <div class="toolbar">
+          <input class="form-control" id="auditActionFilter" style="max-width:260px;" placeholder="Lọc theo hành động (VD: LOGIN, RELEASE...)" oninput="loadAuditLogs()">
+          <button class="btn btn-outline btn-sm" onclick="loadAuditLogs()">Làm mới</button>
+        </div>
+        <table class="data-table">
+          <thead><tr><th>Thời gian</th><th>Người thực hiện</th><th>Hành động</th><th>Đối tượng</th><th>Kết quả</th><th>IP</th><th>Chi tiết</th></tr></thead>
+          <tbody id="auditTbody"></tbody>
+        </table>
+      </section>
+
+      <!-- 10. SUPPORT TICKETS -->
+      <section id="pane-tickets" class="view-pane">
+        <div class="panel">
+          <h3>Danh sách Yêu cầu Hỗ trợ Kỹ thuật</h3>
+          <table class="data-table" style="margin-top:12px;">
+            <thead><tr><th>Thời gian</th><th>Người gửi</th><th>Phân loại</th><th>Tiêu đề &amp; Nội dung</th><th>Trạng thái</th><th>Phản hồi</th></tr></thead>
+            <tbody id="ticketsTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 11. SETTINGS & EMAIL SYSTEM -->
+      <section id="pane-settings" class="view-pane">
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Cấu hình Backend &amp; Auto-Update (Super Admin)</h3>
+            <div id="settingsAlert"></div>
+            <div id="settingsFormBox"></div>
+          </div>
+          <div class="panel">
+            <h3>Quản lý Email hệ thống (SMTP)</h3>
+            <div id="emailStatusBox" style="font-size:13px;margin-bottom:12px;">Đang tải...</div>
+            <button class="btn btn-cyan btn-sm" onclick="sendTestEmail()">Gửi email kiểm tra tới Super Admin</button>
+            <div id="emailTestMsg" style="margin-top:8px;font-size:12.5px;"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+  let ADMIN_INFO = null;
+
+  function showPane(name, btnEl) {
+    document.querySelectorAll('.view-pane').forEach(p => p.classList.remove('active'));
+    const pane = document.getElementById('pane-' + name);
+    if (pane) pane.classList.add('active');
+    if (btnEl) {
+      document.querySelectorAll('.side-item').forEach(b => b.classList.remove('active'));
+      btnEl.classList.add('active');
+      document.getElementById('paneTitle').textContent = btnEl.textContent;
+    }
+    if (name === 'overview') loadDashboard();
+    if (name === 'users') loadUsers();
+    if (name === 'approvals') loadApprovals();
+    if (name === 'roles') loadRoles();
+    if (name === 'devices') loadDevices();
+    if (name === 'releases') { loadReleases(); loadUpdateRequests(); }
+    if (name === 'notifications') loadNotifications();
+    if (name === 'audit') loadAuditLogs();
+    if (name === 'tickets') loadTickets();
+    if (name === 'settings') loadSettings();
+  }
+
+  async function apiJson(url, opts = {}) {
+    const res = await fetch(url, opts);
+    const data = await res.json().catch(() => ({ ok: false, error: 'Lỗi phản hồi máy chủ' }));
+    if (res.status === 401) { window.location.href = '/login'; return null; }
+    return { status: res.status, data };
+  }
+
+  async function loadDashboard() {
+    const r = await apiJson('/api/admin/dashboard');
+    if (!r) return;
+    if (!r.data.ok) {
+      document.getElementById('globalAdminAlert').innerHTML = `<div class="alert alert-danger">${r.data.error}</div>`;
+      return;
+    }
+    ADMIN_INFO = r.data.admin;
+    document.getElementById('adminUserBadge').innerHTML = `<strong>${ADMIN_INFO.full_name}</strong> (${ADMIN_INFO.email}) · <span class="badge badge-approved">${ADMIN_INFO.roles.join(', ')}</span>`;
+    const m = r.data.metrics;
+    document.getElementById('kpiGrid').innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Tổng số tài khoản</div><div class="kpi-val">${m.total_users}</div></div>
+      <div class="kpi-card" style="border-top-color:#B7791F;"><div class="kpi-label">Chờ phê duyệt</div><div class="kpi-val">${m.pending_approval}</div></div>
+      <div class="kpi-card" style="border-top-color:#1E7E4D;"><div class="kpi-label">Đang hoạt động</div><div class="kpi-val">${m.active_users}</div></div>
+      <div class="kpi-card" style="border-top-color:#C53030;"><div class="kpi-label">Tài khoản bị khóa</div><div class="kpi-val">${m.locked_users}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Tổng lượt tải</div><div class="kpi-val">${m.total_downloads}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Thiết bị đã kích hoạt</div><div class="kpi-val">${m.active_devices}</div></div>
+      <div class="kpi-card" style="border-top-color:#168E9F;"><div class="kpi-label">Phiên bản hiện tại</div><div class="kpi-val mono" style="font-size:20px;">${m.latest_version}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Đang dùng bản cũ</div><div class="kpi-val">${m.outdated_users}</div></div>
+    `;
+    document.getElementById('overviewReleases').innerHTML = (r.data.recent_releases || []).map(rel => `
+      <div style="padding:8px 0;border-bottom:1px solid #E2E8F0;font-size:13px;">
+        <strong class="mono">v${rel.version}</strong> <span class="badge badge-${rel.status.toLowerCase()}">${rel.status}</span>
+        ${rel.is_latest ? '<span class="badge badge-published">LATEST</span>' : ''}
+        <div style="font-size:12px;color:#5A6778;">Build ${rel.build_number} · CI: ${rel.ci_status}</div>
+      </div>`).join('') || '<p>Chưa có bản phát hành nào.</p>';
+    document.getElementById('overviewAudits').innerHTML = (r.data.recent_audits || []).map(a => `
+      <div style="padding:6px 0;border-bottom:1px solid #E2E8F0;font-size:12px;">
+        <span class="mono">${a.created_at}</span> · <strong>${a.action}</strong> (${a.actor_email || 'system'}) — <span class="badge badge-${a.result.toLowerCase()}">${a.result}</span>
+      </div>`).join('') || '<p>Chưa có nhật ký.</p>';
+  }
+
+  async function loadUsers() {
+    const q = encodeURIComponent(document.getElementById('userSearch').value || '');
+    const st = document.getElementById('userStatusFilter').value || 'ALL';
+    const r = await apiJson(`/api/admin/users?q=${q}&status=${st}`);
+    if (!r || !r.data.ok) return;
+    document.getElementById('usersTbody').innerHTML = (r.data.users || []).map(u => `
+      <tr>
+        <td>${u.stt}</td>
+        <td><strong>${u.full_name}</strong></td>
+        <td class="mono">${u.email}</td>
+        <td>${u.organization || '—'}</td>
+        <td class="mono">${u.created_at}</td>
+        <td>${u.email_verified ? 'Đã xác thực' : 'Chưa'}</td>
+        <td><span class="badge badge-${u.status.toLowerCase()}">${u.status}</span></td>
+        <td>${u.roles.join(', ')}</td>
+        <td class="mono">${u.current_app_version}</td>
+        <td>${u.device_count}/${u.max_devices}</td>
+        <td style="white-space:nowrap;">
+          ${u.status !== 'APPROVED' ? `<button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">Duyệt</button>` : ''}
+          ${u.status === 'PENDING_APPROVAL' ? `<button class="btn btn-danger btn-sm" onclick="rejectUser('${u.id}')">Từ chối</button>` : ''}
+          ${u.status === 'APPROVED' ? `<button class="btn btn-outline btn-sm" onclick="setUserStatus('${u.id}','SUSPENDED')">Khóa</button>` : ''}
+          ${u.status === 'SUSPENDED' ? `<button class="btn btn-cyan btn-sm" onclick="setUserStatus('${u.id}','APPROVED')">Mở khóa</button>` : ''}
+          <button class="btn btn-outline btn-sm" onclick="resetUserDevices('${u.id}')">Reset TB</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="11">Không có dữ liệu người dùng.</td></tr>';
+  }
+
+  async function loadApprovals() {
+    const r = await apiJson('/api/admin/users?status=PENDING_APPROVAL');
+    if (!r || !r.data.ok) return;
+    document.getElementById('approvalsTbody').innerHTML = (r.data.users || []).map(u => `
+      <tr>
+        <td>${u.stt}</td><td><strong>${u.full_name}</strong></td><td class="mono">${u.email}</td>
+        <td>${u.organization || '—'}</td><td class="mono">${u.created_at}</td>
+        <td>
+          <button class="btn btn-primary btn-sm" onclick="approveUser('${u.id}')">✔ Phê duyệt</button>
+          <button class="btn btn-danger btn-sm" onclick="rejectUser('${u.id}')">✖ Từ chối</button>
+        </td>
+      </tr>`).join('') || '<tr><td colspan="6">Hiện không có tài khoản nào chờ duyệt.</td></tr>';
+  }
+
+  async function approveUser(id) {
+    const r = await apiJson(`/api/admin/users/${id}/approve`, { method: 'POST' });
+    if (r && r.data.ok) { loadUsers(); loadApprovals(); loadDashboard(); }
+    else if (r) alert(r.data.error);
+  }
+  async function rejectUser(id) {
+    const reason = prompt('Nhập lý do từ chối tài khoản (sẽ gửi qua email cho người đăng ký):') || '';
+    const r = await apiJson(`/api/admin/users/${id}/reject`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ reason })
+    });
+    if (r && r.data.ok) { loadUsers(); loadApprovals(); loadDashboard(); }
+    else if (r) alert(r.data.error);
+  }
+  async function setUserStatus(id, status) {
+    const reason = status === 'APPROVED' ? '' : (prompt(`Lý do chuyển trạng thái sang ${status}:`) || '');
+    const r = await apiJson(`/api/admin/users/${id}/status`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ status, reason })
+    });
+    if (r && r.data.ok) { loadUsers(); loadDashboard(); }
+    else if (r) alert(r.data.error);
+  }
+  async function resetUserDevices(id) {
+    if (!confirm('Thu hồi toàn bộ thiết bị đã kích hoạt và đăng xuất các phiên của tài khoản này?')) return;
+    const r = await apiJson(`/api/admin/users/${id}/reset-devices`, { method: 'POST' });
+    if (r && r.data.ok) { alert(r.data.message); loadUsers(); }
+  }
+
+  async function loadRoles() {
+    const r = await apiJson('/api/admin/users?page_size=100');
+    if (!r || !r.data.ok) return;
+    document.getElementById('rolesTbody').innerHTML = (r.data.users || []).map(u => {
+      const isSA = u.roles.includes('SUPER_ADMIN');
+      return `
+      <tr>
+        <td class="mono">${u.email}</td><td>${u.full_name}</td>
+        <td><span class="badge ${isSA ? 'badge-approved' : 'badge-draft'}">${isSA ? 'ADMIN DUY NHẤT' : 'USER'}</span></td>
+        <td><input type="number" id="maxdev_${u.id}" value="${u.max_devices}" min="1" max="50" style="width:68px;padding:4px;"></td>
+        <td>
+          <input type="hidden" id="role_${u.id}" value="${isSA ? 'SUPER_ADMIN' : 'USER'}">
+          <button class="btn btn-primary btn-sm" onclick="saveRole('${u.id}')">Lưu giới hạn</button>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  async function saveRole(id) {
+    const role_code = document.getElementById('role_' + id).value;
+    const max_devices = parseInt(document.getElementById('maxdev_' + id).value || '2', 10);
+    const r = await apiJson(`/api/admin/users/${id}/role`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ role_code, max_devices })
+    });
+    if (r && r.data.ok) { alert('Đã cập nhật phân quyền.'); loadRoles(); }
+    else if (r) alert(r.data.error);
+  }
+
+  async function loadDevices() {
+    const r = await apiJson('/api/admin/devices');
+    if (!r || !r.data.ok) return;
+    document.getElementById('devicesTbody').innerHTML = (r.data.devices || []).map(d => `
+      <tr>
+        <td>${d.user_name}<div class="mono" style="color:#64748B;">${d.user_email}</div></td>
+        <td>${d.device_name}</td><td class="mono">${d.device_uid}</td><td>${d.os_info || '—'}</td>
+        <td class="mono">${d.app_version || '—'}</td>
+        <td><span class="badge badge-${d.status.toLowerCase()}">${d.status}</span></td>
+        <td class="mono">${d.last_seen_at}</td>
+        <td>
+          ${d.status === 'ACTIVE' ? `<button class="btn btn-danger btn-sm" onclick="setDeviceStatus('${d.id}','REVOKED')">Thu hồi</button>` : `<button class="btn btn-cyan btn-sm" onclick="setDeviceStatus('${d.id}','ACTIVE')">Kích hoạt lại</button>`}
+        </td>
+      </tr>`).join('') || '<tr><td colspan="8">Chưa có thiết bị nào được kích hoạt.</td></tr>';
+  }
+  async function setDeviceStatus(id, status) {
+    const r = await apiJson(`/api/admin/devices/${id}/status`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ status })
+    });
+    if (r && r.data.ok) loadDevices(); else if (r) alert(r.data.error);
+  }
+
+  async function loadReleases() {
+    const r = await apiJson('/api/admin/releases');
+    if (!r || !r.data.ok) return;
+    document.getElementById('releasesListBox').innerHTML = (r.data.releases || []).map(rel => `
+      <div class="panel" style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <strong class="mono" style="font-size:16px;">v${rel.version}</strong>
+            <span class="badge badge-${rel.status.toLowerCase()}" style="margin-left:6px;">${rel.status}</span>
+            ${rel.is_latest ? '<span class="badge badge-published" style="margin-left:4px;">LATEST</span>' : ''}
+            ${rel.is_mandatory ? '<span class="badge badge-rejected" style="margin-left:4px;">MANDATORY</span>' : ''}
+            <div style="font-size:12px;color:#5A6778;margin-top:4px;">
+              Build: <span class="mono">${rel.build_number}</span> · CI: <strong>${rel.ci_status}</strong>
+              · Lượt tải: <strong>${rel.download_count}</strong> · Đang dùng bản này: <strong>${rel.active_users_on_version}</strong>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            ${rel.status !== 'PUBLISHED' ? `<button class="btn btn-primary btn-sm" onclick="publishRelease('${rel.id}','${rel.version}')">✔ Phát hành (Publish)</button>` : ''}
+            ${rel.status === 'PUBLISHED' ? `<button class="btn btn-danger btn-sm" onclick="rollbackRelease('${rel.id}','${rel.version}')">↺ Thu hồi / Rollback</button>` : ''}
+          </div>
+        </div>
+        ${rel.files && rel.files.length ? `<div style="margin-top:10px;background:#F8FAFC;border:1px solid #E2E8F0;padding:8px 10px;font-size:12px;">
+          File: <span class="mono">${rel.files[0].filename}</span> (${rel.files[0].file_size_label}) · SHA-256: <span class="mono">${rel.files[0].sha256_hex}</span>
+        </div>` : ''}
+      </div>`).join('') || '<div class="panel">Chưa có phiên bản nào. Hãy upload bản build đầu tiên.</div>';
+  }
+  async function loadUpdateRequests() {
+    const r = await apiJson('/api/admin/update-requests');
+    if (!r || !r.data.ok) return;
+    const rows = r.data.requests || [];
+    document.getElementById('updateReqsTbody').innerHTML = rows.map(q => `
+      <tr>
+        <td><b>${q.user_name || '—'}</b><br><span style="color:#64748B;font-size:12px;">${q.user_email}</span></td>
+        <td>${q.device_name || 'Windows PC'}</td>
+        <td class="mono">v${q.from_version} &rarr; <b>v${q.to_version}</b></td>
+        <td><span class="badge ${q.status==='APPROVED'||q.status==='COMPLETED'?'badge-ok':(q.status==='PENDING'?'badge-warn':'badge-err')}">${q.status}</span></td>
+        <td style="font-size:12px;">${q.created_at || '—'}</td>
+        <td>
+          ${q.status === 'PENDING' ? `
+            <button class="btn btn-primary btn-sm" onclick="decideUpdateReq('${q.id}','approve')">✔ Phê duyệt</button>
+            <button class="btn btn-danger btn-sm" onclick="decideUpdateReq('${q.id}','reject')">✖ Từ chối</button>
+          ` : `<span style="color:#64748B;font-size:12px;">${q.decided_by || '—'}</span>`}
+        </td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center;color:#64748B;">Chưa có yêu cầu cập nhật nào từ người dùng.</td></tr>';
+  }
+  async function decideUpdateReq(id, decision) {
+    const r = await apiJson(`/api/admin/update-requests/${id}/${decision}`, { method: 'POST' });
+    if (r && r.data.ok) { loadUpdateRequests(); }
+    else if (r) alert(r.data.error);
+  }
+
+  async function publishRelease(id, ver) {
+    if (!confirm(`Xác nhận phát hành chính thức phiên bản ${ver} lên Website và kênh Desktop Auto-Update?`)) return;
+    const r = await apiJson(`/api/admin/releases/${id}/publish`, { method: 'POST' });
+    if (r && r.data.ok) { alert(r.data.message); loadReleases(); loadDashboard(); }
+    else if (r) alert(r.data.error);
+  }
+  async function rollbackRelease(id, ver) {
+    if (!confirm(`Thu hồi phiên bản ${ver} và tự động khôi phục phiên bản ổn định trước đó?`)) return;
+    const r = await apiJson(`/api/admin/releases/${id}/rollback`, { method: 'POST' });
+    if (r && r.data.ok) { alert(r.data.message); loadReleases(); loadDashboard(); }
+    else if (r) alert(r.data.error);
+  }
+
+  async function uploadRelease(ev) {
+    ev.preventDefault();
+    const btn = document.getElementById('btnUploadSubmit');
+    const box = document.getElementById('uploadAlert');
+    btn.disabled = true;
+    box.innerHTML = '<div class="alert">Đang tải lên và tính mã kiểm tra SHA-256...</div>';
+    const fd = new FormData(ev.target);
+    const res = await fetch('/api/admin/releases/upload', { method: 'POST', body: fd });
+    const d = await res.json();
+    btn.disabled = false;
+    if (d.ok) {
+      box.innerHTML = `<div class="alert alert-success">Upload thành công v${d.release.version}! SHA-256: <span class="mono">${d.release.files[0].sha256_hex}</span>. Chuyển sang Software Release Center để xác nhận Published.</div>`;
+      ev.target.reset();
+    } else {
+      box.innerHTML = `<div class="alert alert-danger">${d.error}</div>`;
+    }
+  }
+
+  async function loadNotifications() {
+    const r = await apiJson('/api/admin/notifications');
+    if (!r || !r.data.ok) return;
+    document.getElementById('notifHistoryBox').innerHTML = (r.data.notifications || []).map(n => `
+      <div style="border-bottom:1px solid #E2E8F0;padding:8px 0;font-size:13px;">
+        <span class="badge badge-approved">${n.notif_type}</span> <strong>${n.title}</strong>
+        <div style="font-size:12px;color:#5A6778;">Phạm vi: ${n.target_scope} · Đã gửi: ${n.sent_count} · ${n.created_at}</div>
+      </div>`).join('') || '<p>Chưa có thông báo nào.</p>';
+  }
+  async function sendNotification(ev) {
+    ev.preventDefault();
+    const payload = Object.fromEntries(new FormData(ev.target).entries());
+    const r = await apiJson('/api/admin/notifications', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)
+    });
+    const box = document.getElementById('notifAlert');
+    if (r && r.data.ok) {
+      box.innerHTML = `<div class="alert alert-success">Đã gửi thông báo tới ${r.data.sent_count} người dùng.</div>`;
+      ev.target.reset();
+      loadNotifications();
+    } else if (r) {
+      box.innerHTML = `<div class="alert alert-danger">${r.data.error}</div>`;
+    }
+  }
+
+  async function loadAuditLogs() {
+    const act = encodeURIComponent(document.getElementById('auditActionFilter').value || '');
+    const r = await apiJson(`/api/admin/audit-logs?action=${act}`);
+    if (!r || !r.data.ok) return;
+    document.getElementById('auditTbody').innerHTML = (r.data.logs || []).map(a => `
+      <tr>
+        <td class="mono">${a.created_at}</td><td class="mono">${a.actor_email}</td>
+        <td><strong>${a.action}</strong></td><td class="mono">${a.target_type}:${a.target_id}</td>
+        <td><span class="badge badge-${a.result.toLowerCase()}">${a.result}</span></td>
+        <td class="mono">${a.ip_address}</td><td class="mono" style="max-width:240px;word-break:break-all;">${a.details}</td>
+      </tr>`).join('');
+  }
+
+  async function loadTickets() {
+    const r = await apiJson('/api/admin/tickets');
+    if (!r || !r.data.ok) return;
+    document.getElementById('ticketsTbody').innerHTML = (r.data.tickets || []).map(t => `
+      <tr>
+        <td class="mono">${t.created_at}</td>
+        <td>${t.requester_name}<div class="mono" style="color:#64748B;">${t.requester_email}</div></td>
+        <td>${t.category}</td>
+        <td><strong>${t.subject}</strong><div style="font-size:12.5px;color:#475569;">${t.message}</div></td>
+        <td><span class="badge badge-${t.status.toLowerCase()}">${t.status}</span></td>
+        <td><button class="btn btn-primary btn-sm" onclick="replyTicket('${t.id}')">Phản hồi</button></td>
+      </tr>`).join('') || '<tr><td colspan="6">Không có yêu cầu hỗ trợ nào.</td></tr>';
+  }
+  async function replyTicket(id) {
+    const admin_reply = prompt('Nhập nội dung phản hồi tới người dùng:');
+    if (!admin_reply) return;
+    const r = await apiJson(`/api/admin/tickets/${id}/reply`, {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ admin_reply, status: 'RESOLVED' })
+    });
+    if (r && r.data.ok) loadTickets(); else if (r) alert(r.data.error);
+  }
+
+  async function loadSettings() {
+    const r = await apiJson('/api/admin/settings');
+    const box = document.getElementById('settingsFormBox');
+    if (!r) return;
+    if (!r.data.ok) { box.innerHTML = `<div class="alert alert-danger">${r.data.error}</div>`; return; }
+    box.innerHTML = (r.data.settings || []).map(s => `
+      <div class="form-group">
+        <label>${s.key} <span style="font-weight:400;color:#64748B;">— ${s.description}</span></label>
+        <input class="form-control mono" data-set-key="${s.key}" value='${JSON.stringify(s.value)}'>
+      </div>`).join('') + `<button class="btn btn-primary" onclick="saveSettings()">Lưu cấu hình hệ thống</button>`;
+
+    const er = await apiJson('/api/admin/email-status');
+    const ebox = document.getElementById('emailStatusBox');
+    if (er && er.data.ok) {
+      ebox.innerHTML = `
+        <div><strong>Trạng thái SMTP:</strong> <span class="badge ${er.data.smtp_configured ? 'badge-approved' : 'badge-pending_approval'}">${er.data.smtp_configured ? 'ĐÃ CẤU HÌNH' : 'CHƯA CẤU HÌNH (LOCAL OUTBOX)'}</span></div>
+        <div style="margin-top:6px;"><strong>SMTP Host:</strong> <span class="mono">${er.data.smtp_host}:${er.data.smtp_port}</span></div>
+        <div><strong>Người gửi:</strong> <span class="mono">${er.data.smtp_from}</span></div>
+        <div style="margin-top:8px;"><strong>Outbox gần đây:</strong> ${(er.data.recent_outbox || []).length} thư</div>`;
+    }
+  }
+  async function sendTestEmail() {
+    const r = await apiJson('/api/admin/email-test', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) });
+    document.getElementById('emailTestMsg').innerHTML = (r && r.data.ok)
+      ? `<span style="color:#1E7E4D;">Kết quả gửi: ${r.data.delivery.status} (${r.data.delivery.mode})</span>`
+      : `<span style="color:#C53030;">${r?.data?.error || 'Lỗi'}</span>`;
+  }
+  async function saveSettings() {
+    const updates = {};
+    document.querySelectorAll('[data-set-key]').forEach(el => {
+      try { updates[el.dataset.setKey] = JSON.parse(el.value); } catch { updates[el.dataset.setKey] = el.value; }
+    });
+    const r = await apiJson('/api/admin/settings', {
+      method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ settings: updates })
+    });
+    const box = document.getElementById('settingsAlert');
+    box.innerHTML = (r && r.data.ok) ? '<div class="alert alert-success">Đã lưu cấu hình hệ thống.</div>' : `<div class="alert alert-danger">${r?.data?.error || 'Lỗi'}</div>`;
+  }
+
+  async function adminLogout() {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    window.location.href = '/login';
+  }
+  loadDashboard();
+</script>
+</body>
+</html>

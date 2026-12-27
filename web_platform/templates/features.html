@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Tính năng phần mềm — QS BRIDGE &amp; ROAD AUTOMATION{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h2 class="section-title">Hệ thống Module Kỹ thuật Thực tế</h2>
+    <p class="section-sub">
+      Mọi ảnh minh họa bên dưới đều là ảnh chụp trực tiếp từ ứng dụng Windows QS BRIDGE &amp; ROAD AUTOMATION.
+    </p>
+
+    <div class="grid-2">
+      <div class="module-card">
+        <img src="/static/images/screen_qs_road.png" alt="QS Đường">
+        <div class="module-card-body">
+          <div class="module-tag">01 · QS ĐƯỜNG &amp; BÓC TÁCH TRẮC NGANG PDF</div>
+          <h3>Bóc tách Trắc ngang PDF, Danh sách Cọc &amp; Ma trận Khối lượng</h3>
+          <p>Phân vùng tự động nhiều mặt cắt trên một trang PDF, lọc bỏ trang không phải trắc ngang, nhận diện tên cọc, lý trình và các cột diện tích đào/đắp.</p>
+          <ul>
+            <li>Tính toán phản ứng tức thì khi sửa lý trình hoặc diện tích trên bảng.</li>
+            <li>Xuất Excel 100% công thức sống (=IFERROR, =SUM) phục vụ kiểm toán.</li>
+            <li>Hỗ trợ đa dự án độc lập, không ràng buộc dữ liệu cũ.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <img src="/static/images/screen_qs_bridge.png" alt="QS Cầu">
+        <div class="module-card-body">
+          <div class="module-tag">02 · QS CẦU &amp; QUẢN LÝ CẤU KIỆN</div>
+          <h3>Bóc tách Khối lượng Cầu &amp; Bảng BOQ</h3>
+          <p>Hỗ trợ kiểm soát cấu kiện cầu từ mô hình IFC/3D: Cọc khoan nhồi, Bê tông lót, Bệ trụ, Thân trụ, Xà mũ, Dầm cầu và bản mặt cầu.</p>
+          <ul>
+            <li>Chọn trực tiếp cấu kiện trên không gian 3D để truy xuất thể tích &amp; diện tích.</li>
+            <li>Tổng hợp bảng BOQ theo hạng mục, phục vụ đối chiếu Chủ đầu tư / TVGS.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <img src="/static/images/screen_bim_3d.png" alt="BIM 3D Viewer">
+        <div class="module-card-body">
+          <div class="module-tag">03 · BIM 3D VIEWER &amp; CAD INTEGRATION</div>
+          <h3>Không gian BIM 3D Hợp nhất Tuyến &amp; Cầu</h3>
+          <p>Dựng hành lang 3D tuyến đường thực theo trắc ngang, hiển thị ViewCube điều hướng 360°, cắt mặt cắt, đo khoảng cách 3D và quản lý mô hình số ISO 19650.</p>
+          <ul>
+            <li>Tích hợp đọc CAD (DXF), PDF trắc ngang và mô hình IFC / GLB / OBJ.</li>
+            <li>Kiểm tra trực quan cao độ đào đắp, rãnh thoát nước, ta-luy.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <img src="/static/images/screen_cost_estimate.png" alt="Dự toán xây dựng">
+        <div class="module-card-body">
+          <div class="module-tag">04 · DỰ TOÁN XÂY DỰNG (TT 36/37/38/2026/TT-BXD)</div>
+          <h3>Lập Dự toán Tự động 34 Tỉnh/Thành mới</h3>
+          <p>Liên kết trực tiếp khối lượng bóc tách sang danh mục định mức, tính nhân công, ca máy, nội suy Chi phí chung (Bảng 3.3), tách Nhà tạm (LT) và tùy chỉnh VAT.</p>
+          <ul>
+            <li>Tự động cô lập dữ liệu từng dự án theo Project ID.</li>
+            <li>Xuất trọn bộ hồ sơ dự toán Excel nhiều sheet dùng công thức sống.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <img src="/static/images/screen_schedule_msp.png" alt="Tiến độ thi công MS Project">
+        <div class="module-card-body">
+          <div class="module-tag">05 · TIẾN ĐỘ THI CÔNG (CPM / MS PROJECT / GXD)</div>
+          <h3>Bảng Tiến độ Kế hoạch – Thực tế &amp; Gantt Tương tác</h3>
+          <p>Chỉnh sửa trực tiếp như Microsoft Project: phân cấp WBS, quan hệ FS/SS/FF/SF, kéo thả thanh Gantt, Kanban 4 cột và nhập/xuất file chuẩn MS Project (.xml).</p>
+          <ul>
+            <li>Giải mạng đường găng CPM tự động, lập biểu đồ Nhân lực, Ca máy, Đường cong S.</li>
+            <li>Tích hợp mô hình 3D Tổ chức Thi công 4D trực quan theo từng ngày.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="module-card">
+        <img src="/static/images/screen_schedule_4d.png" alt="QA/QC & 4D">
+        <div class="module-card-body">
+          <div class="module-tag">06 · QA/QC &amp; KIỂM TOÁN SỐ LIỆU</div>
+          <h3>Đối chiếu PDF – Excel, Kiểm tra Cọc &amp; Nhật ký Kiểm toán</h3>
+          <p>Kiểm soát chất lượng toàn bộ quá trình bóc tách: cảnh báo cọc thiếu lý trình, đối chiếu chéo PDF – Excel, quản lý phiên bản và lưu vết Audit Trail.</p>
+          <ul>
+            <li>Giảm sai sót nhập liệu thủ công khi lập hồ sơ khối lượng lớn.</li>
+            <li>Bảo toàn toàn bộ dữ liệu dự án cục bộ khi nâng cấp phiên bản phần mềm.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
