@@ -340,6 +340,7 @@ class PlatformApp:
             "Allow: /releases\n"
             "Allow: /download\n"
             "Allow: /support\n"
+            "Allow: /lien-he\n"
             "Disallow: /admin\n"
             "Disallow: /api/\n"
             f"Sitemap: {base}/sitemap.xml\n"
@@ -349,7 +350,7 @@ class PlatformApp:
     async def page_sitemap_xml(self, request: web.Request) -> web.Response:
         base = self.settings.public_base_url.rstrip("/")
         pages = [
-            "/", "/features", "/du-toan", "/tra-dinh-muc", "/releases", "/download", "/support", "/register", "/login",
+            "/", "/features", "/du-toan", "/tra-dinh-muc", "/releases", "/download", "/support", "/lien-he", "/register", "/login",
             *[f"/du-toan/nhom/{c['slug']}" for c in CATEGORIES],
             *[f"/du-toan/bai-viet/{a['slug']}" for a in ARTICLES],
         ]
@@ -466,6 +467,9 @@ class PlatformApp:
 
     async def page_support(self, request: web.Request) -> web.Response:
         return self._render("support.html", active_nav="support")
+
+    async def page_contact(self, request: web.Request) -> web.Response:
+        return self._render("contact.html", active_nav="contact")
 
     async def page_login(self, request: web.Request) -> web.Response:
         return self._render("auth_login.html", active_nav="login")
@@ -2667,6 +2671,7 @@ class PlatformApp:
         app.router.add_get("/releases", self.page_releases)
         app.router.add_get("/download", self.page_download)
         app.router.add_get("/support", self.page_support)
+        app.router.add_get("/lien-he", self.page_contact)
         app.router.add_get("/login", self.page_login)
         app.router.add_get("/register", self.page_register)
         app.router.add_get("/verify-email", self.page_verify_email)
