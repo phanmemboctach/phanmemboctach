@@ -24,6 +24,16 @@ from sqlalchemy import desc, func
 from sqlalchemy.orm import Session, joinedload
 
 from .config import BASE_DIR, Settings
+from .du_toan_data import (
+    ARTICLE_BY_SLUG,
+    ARTICLES,
+    CATEGORIES,
+    CATEGORY_BY_SLUG,
+    get_articles,
+    get_categories_with_counts,
+    get_recent_articles,
+    load_du_toan_dataset,
+)
 from .email_service import EmailService
 from .models import (
     AuditLog,
@@ -325,6 +335,8 @@ class PlatformApp:
             "User-agent: *\n"
             "Allow: /\n"
             "Allow: /features\n"
+            "Allow: /du-toan\n"
+            "Allow: /tra-dinh-muc\n"
             "Allow: /releases\n"
             "Allow: /download\n"
             "Allow: /support\n"
@@ -336,7 +348,11 @@ class PlatformApp:
 
     async def page_sitemap_xml(self, request: web.Request) -> web.Response:
         base = self.settings.public_base_url.rstrip("/")
-        pages = ["/", "/features", "/releases", "/download", "/support", "/register", "/login"]
+        pages = [
+            "/", "/features", "/du-toan", "/tra-dinh-muc", "/releases", "/download", "/support", "/register", "/login",
+            *[f"/du-toan/nhom/{c['slug']}" for c in CATEGORIES],
+            *[f"/du-toan/bai-viet/{a['slug']}" for a in ARTICLES],
+        ]
         items = "".join(
             f"<url><loc>{base}{p}</loc><changefreq>weekly</changefreq><priority>{'1.0' if p == '/' else '0.8'}</priority></url>"
             for p in pages
@@ -357,6 +373,73 @@ class PlatformApp:
 
     async def page_features(self, request: web.Request) -> web.Response:
         return self._render("features.html", active_nav="features")
+
+    async def page_du_toan(self, request: web.Request) -> web.Response:
+        return self._render(
+            "du_toan.html",
+            active_nav="du_toan",
+            categories=get_categories_with_counts(),
+            recent_articles=get_recent_articles(8),
+        )
+
+    async def page_du_toan_category(self, request: web.Request) -> web.Response:
+        slug = request.match_info.get("slug", "").strip()
+        cat = CATEGORY_BY_SLUG.get(slug)
+        if not cat:
+            raise web.HTTPNotFound(text="Không tìm thấy danh mục tài liệu.")
+        return self._render(
+            "du_toan_category.html",
+            active_nav="du_toan",
+            page_heading=cat["name"],
+            archive_heading=f"LƯU TRỮ DANH MỤC: {cat['name']}",
+            page_description=cat["description"],
+            current_label=cat["name"],
+            current_slug=slug,
+            articles=get_articles(category_slug=slug),
+            categories=get_categories_with_counts(),
+            recent_articles=get_recent_articles(7),
+            search_query="",
+        )
+
+    async def page_du_toan_search(self, request: web.Request) -> web.Response:
+        q = request.query.get("q", "").strip()
+        arts = get_articles(query=q)
+        return self._render(
+            "du_toan_category.html",
+            active_nav="du_toan",
+            page_heading=f"Tìm kiếm: {q}" if q else "Tất cả tài liệu Dự toán",
+            archive_heading=f"KẾT QUẢ TÌM KIẾM: \"{q}\" ({len(arts)} BÀI)" if q else f"TẤT CẢ TÀI LIỆU DỰ TOÁN ({len(arts)} BÀI)",
+            page_description="Tra cứu văn bản pháp lý, định mức Thông tư 38/2026, đơn giá 34 tỉnh và hướng dẫn bóc tách khối lượng.",
+            current_label="Tìm kiếm",
+            current_slug="",
+            articles=arts,
+            categories=get_categories_with_counts(),
+            recent_articles=get_recent_articles(7),
+            search_query=q,
+        )
+
+    async def page_du_toan_article(self, request: web.Request) -> web.Response:
+        slug = request.match_info.get("slug", "").strip()
+        art = ARTICLE_BY_SLUG.get(slug)
+        if not art:
+            raise web.HTTPNotFound(text="Không tìm thấy bài viết.")
+        cat = CATEGORY_BY_SLUG.get(art["category"], {"slug": "van-ban-quy-dinh", "name": "Dự toán"})
+        related = [a for a in get_articles(category_slug=art["category"]) if a["slug"] != slug][:4]
+        return self._render(
+            "du_toan_article.html",
+            active_nav="du_toan",
+            article=art,
+            category=cat,
+            related_articles=related,
+            categories=get_categories_with_counts(),
+            recent_articles=get_recent_articles(7),
+        )
+
+    async def page_tra_dinh_muc(self, request: web.Request) -> web.Response:
+        return self._render("tra_dinh_muc.html", active_nav="tra_dinh_muc")
+
+    async def api_du_toan_dataset(self, request: web.Request) -> web.Response:
+        return web.json_response(load_du_toan_dataset())
 
     async def page_releases(self, request: web.Request) -> web.Response:
         with self.SessionLocal() as db:
@@ -2575,6 +2658,12 @@ class PlatformApp:
         # Public Website Pages
         app.router.add_get("/", self.page_home)
         app.router.add_get("/features", self.page_features)
+        app.router.add_get("/du-toan", self.page_du_toan)
+        app.router.add_get("/du-toan/nhom/{slug}", self.page_du_toan_category)
+        app.router.add_get("/du-toan/tim-kiem", self.page_du_toan_search)
+        app.router.add_get("/du-toan/bai-viet/{slug}", self.page_du_toan_article)
+        app.router.add_get("/tra-dinh-muc", self.page_tra_dinh_muc)
+        app.router.add_get("/api/du-toan/dataset", self.api_du_toan_dataset)
         app.router.add_get("/releases", self.page_releases)
         app.router.add_get("/download", self.page_download)
         app.router.add_get("/support", self.page_support)

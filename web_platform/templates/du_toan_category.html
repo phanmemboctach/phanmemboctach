@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ page_heading }} — Thư viện Dự toán 2026 | QS BRIDGE &amp; ROAD AUTOMATION{% endblock %}
+{% block meta_description %}{{ page_description }}{% endblock %}
+
+{% block content %}
+<section class="dt-cat-banner">
+  <div class="container">
+    <div class="dt-breadcrumb">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/du-toan">Dự toán</a> <span>/</span>
+      <span>{{ current_label }}</span>
+    </div>
+    <h1 class="dt-archive-heading">{{ archive_heading }}</h1>
+    {% if page_description %}
+    <p class="dt-archive-sub">{{ page_description }}</p>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section" style="background:#FFFFFF;padding:42px 0 64px;">
+  <div class="container">
+    <div class="dt-archive-layout">
+      <!-- MAIN LIST -->
+      <div>
+        {% if articles %}
+        <div class="dt-article-list">
+          {% for art in articles %}
+          <article class="dt-article-row">
+            <a href="/du-toan/bai-viet/{{ art.slug }}" class="dt-thumb">
+              <span class="dt-date-badge">
+                <strong>{{ art.day }}</strong>
+                <span>{{ art.month }}</span>
+              </span>
+              <div class="dt-thumb-left">
+                <div class="dt-thumb-kicker">{{ art.badge }}</div>
+                <div class="dt-thumb-title">{{ art.title[:58] }}{% if art.title|length > 58 %}...{% endif %}</div>
+                <div class="dt-thumb-brand">QS Bridge &amp; Road · phanmemboctach</div>
+              </div>
+              <div class="dt-thumb-right">
+                <svg viewBox="0 0 80 64" width="64" height="52" fill="none" stroke="#1E3A5F" stroke-width="2">
+                  {% if art.diagram == 'flow' or art.diagram == 'steps' %}
+                  <rect x="6" y="22" width="18" height="16" rx="2" fill="#EFF6FF"/>
+                  <rect x="31" y="22" width="18" height="16" rx="2" fill="#EFF6FF"/>
+                  <rect x="56" y="22" width="18" height="16" rx="2" fill="#DBEAFE"/>
+                  <line x1="24" y1="30" x2="31" y2="30"/><line x1="49" y1="30" x2="56" y2="30"/>
+                  {% elif art.diagram == 'audit' %}
+                  <rect x="8" y="16" width="18" height="16" rx="2" fill="#EFF6FF"/>
+                  <rect x="32" y="16" width="18" height="16" rx="2" fill="#EFF6FF"/>
+                  <rect x="56" y="16" width="16" height="16" rx="2" fill="#DCFCE7"/>
+                  <path d="M12 48 L18 54 L28 42" stroke="#15803D" stroke-width="2.5"/>
+                  {% elif art.diagram == 'earthwork' %}
+                  <polygon points="8,14 26,48 54,48 72,14" fill="#EFF6FF"/>
+                  <line x1="6" y1="14" x2="74" y2="14" stroke-dasharray="3 3" stroke="#64748B"/>
+                  {% else %}
+                  <rect x="10" y="12" width="60" height="40" rx="3" fill="#EFF6FF"/>
+                  <line x1="10" y1="24" x2="70" y2="24"/>
+                  <line x1="30" y1="24" x2="30" y2="52"/>
+                  <line x1="50" y1="24" x2="50" y2="52"/>
+                  {% endif %}
+                </svg>
+              </div>
+            </a>
+            <div class="dt-article-body">
+              <div class="dt-article-meta">
+                <a href="/du-toan/nhom/{{ art.category }}" class="dt-meta-cat">{{ art.category_name }}</a>
+                <span>·</span>
+                <span>{{ art.read_time }}</span>
+              </div>
+              <h2 class="dt-article-title">
+                <a href="/du-toan/bai-viet/{{ art.slug }}">{{ art.title }}</a>
+              </h2>
+              <p class="dt-article-excerpt">{{ art.excerpt }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="dt-empty-box">
+          <h3>Không tìm thấy tài liệu phù hợp</h3>
+          <p>Thử nhập từ khóa ngắn hơn như <code>TT 36</code>, <code>Bảng 3.3</code>, <code>34 tỉnh</code>, <code>bê tông</code> hoặc xem toàn bộ danh mục.</p>
+          <a href="/du-toan" class="btn btn-primary btn-sm">Quay lại Thư viện Dự toán</a>
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- SIDEBAR -->
+      <aside class="dt-sidebar">
+        <div class="dt-side-box">
+          <div class="dt-side-title">TÌM KIẾM</div>
+          <form action="/du-toan/tim-kiem" method="get" class="dt-search-form">
+            <input type="text" name="q" placeholder="Search..." value="{{ search_query or '' }}">
+            <button type="submit" aria-label="Tìm kiếm">🔍</button>
+          </form>
+        </div>
+
+        <div class="dt-side-box">
+          <div class="dt-side-title">DANH MỤC TÀI LIỆU</div>
+          <ul class="dt-cat-side-list">
+            {% for cat in categories %}
+            <li>
+              <a href="/du-toan/nhom/{{ cat.slug }}" class="{{ 'active' if current_slug == cat.slug else '' }}">
+                <span>{{ cat.name }}</span>
+                <span class="dt-side-cnt">{{ cat.count }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="dt-side-box">
+          <div class="dt-side-title">BÀI VIẾT MỚI</div>
+          <ul class="dt-recent-list">
+            {% for r in recent_articles %}
+            <li>
+              <a href="/du-toan/bai-viet/{{ r.slug }}">
+                <span class="dt-recent-date">{{ r.day }}/{{ r.month }}</span>
+                <span class="dt-recent-title">{{ r.title }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

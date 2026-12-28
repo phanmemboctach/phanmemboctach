@@ -1,0 +1,416 @@
+{% extends "base.html" %}
+{% block title %}Tra định mức TT 38/2026 &amp; Tính Dự toán Bảng 3.8 TT 36/2026 — QS BRIDGE &amp; ROAD{% endblock %}
+{% block meta_description %}Công cụ tra cứu định mức xây dựng online Thông tư 38/2026/TT-BXD, máy tính nội suy Chi phí chung Bảng 3.3 &amp; Tổng hợp dự toán Bảng 3.8 Thông tư 36/2026, tra cứu lương vùng 34 tỉnh mới.{% endblock %}
+
+{% block content %}
+<section class="dt-hero" style="padding:40px 0 36px;">
+  <div class="container">
+    <div class="dt-hero-eyebrow">CÔNG CỤ KỸ THUẬT MIỄN PHÍ · ĐỒNG BỘ DỮ LIỆU THỰC TẾ 2026</div>
+    <h1 class="dt-hero-title" style="font-size:30px;">Tra cứu Định mức TT 38/2026 &amp; Tính Dự toán Chuẩn TT 36/2026</h1>
+    <p class="dt-hero-sub" style="margin-bottom:0;">
+      Dữ liệu đồng bộ trực tiếp từ lõi Dự toán <strong>QS BRIDGE &amp; ROAD AUTOMATION</strong>:
+      Định mức xây dựng TT 38/2026, Bảng 3.3 / 3.5 / 3.6 / 3.7 / 3.8 TT 36/2026, 34 Tỉnh/Thành mới (NQ 202/2025) &amp; Lương tối thiểu vùng 2026–2027.
+    </p>
+  </div>
+</section>
+
+<section class="section" style="background:#F8FAFC;padding:28px 0 64px;">
+  <div class="container">
+    <!-- TOOL TABS -->
+    <div class="dt-tool-tabs" id="toolTabs">
+      <button class="dt-tool-tab active" data-pane="pane-norms">1. Tra Định mức TT 38/2026</button>
+      <button class="dt-tool-tab" data-pane="pane-calc" id="btnTabCalc">2. Tính Tổng hợp Dự toán Bảng 3.8</button>
+      <button class="dt-tool-tab" data-pane="pane-provinces" id="btnTabProvs">3. 34 Tỉnh mới &amp; Nhân công 11 nhóm</button>
+      <button class="dt-tool-tab" data-pane="pane-transport" id="btnTabTrans">4. Cước vận chuyển Chương AM</button>
+    </div>
+
+    <!-- PANE 1: TRA ĐỊNH MỨC -->
+    <div class="dt-tool-pane active" id="pane-norms">
+      <div class="dt-panel-card">
+        <div class="dt-norm-controls">
+          <div style="flex:1;min-width:240px;">
+            <label class="dt-label">Tìm theo mã hiệu hoặc tên công tác (VD: AB.11, bê tông, cọc khoan nhồi, BTN...)</label>
+            <input type="text" id="normQuery" class="form-control" placeholder="Nhập mã hiệu hoặc từ khóa công tác..." oninput="renderNorms()">
+          </div>
+          <div style="min-width:210px;">
+            <label class="dt-label">Lọc theo Chương định mức</label>
+            <select id="normChapter" class="form-control" onchange="renderNorms()">
+              <option value="">Tất cả các chương (TT 38/2026)</option>
+              <option value="AA">Chương AA — Chuẩn bị &amp; Phá dỡ</option>
+              <option value="AB">Chương AB — Đào, đắp đất đá</option>
+              <option value="AC">Chương AC — Cọc &amp; Xử lý đất yếu</option>
+              <option value="AD">Chương AD — Mặt đường &amp; ATGT</option>
+              <option value="AF">Chương AF — Bê tông, Ván khuôn, Thép</option>
+              <option value="AG">Chương AG — Lắp dựng dầm, gối cầu</option>
+              <option value="AL">Chương AL — Thoát nước, Cống, Taluy</option>
+              <option value="AM">Chương AM — Vận chuyển ô tô</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:13px;color:#475569;margin-bottom:12px;" id="normSummary">Đang tải cơ sở dữ liệu định mức...</div>
+        <div id="normList" class="dt-norm-list"></div>
+      </div>
+    </div>
+
+    <!-- PANE 2: TÍNH TỔNG HỢP DỰ TOÁN BẢNG 3.8 TT 36/2026 -->
+    <div class="dt-tool-pane" id="pane-calc">
+      <div class="dt-panel-card">
+        <div class="dt-calc-grid">
+          <div class="dt-calc-inputs">
+            <h3 style="margin:0 0 14px;font-size:17px;color:#0F172A;">Thông số đầu vào (TT 36/2026/TT-BXD)</h3>
+            <div class="form-group">
+              <label class="dt-label">Chi phí trực tiếp T = VL + NC + M (tỷ đồng)</label>
+              <input type="number" id="cDirectBillion" class="form-control" value="85" step="1" min="0.1" oninput="calcTT36()">
+            </div>
+            <div class="form-group">
+              <label class="dt-label">Loại công trình (Bảng 3.3, 3.5 &amp; 3.6)</label>
+              <select id="cProjType" class="form-control" onchange="calcTT36()">
+                <option value="GIAO_THONG" selected>Công trình Giao thông (Cầu đường bộ)</option>
+                <option value="HAM_GIAO_THONG">Công trình Hầm giao thông</option>
+                <option value="DAN_DUNG">Công trình Dân dụng</option>
+                <option value="CONG_NGHIEP">Công trình Công nghiệp</option>
+                <option value="HTKT">Công trình Hạ tầng kỹ thuật</option>
+                <option value="NN_PTNT">Công trình NN &amp; PTNT (Thủy lợi)</option>
+                <option value="HAM_NN_PTNT">Công trình Hầm thủy lợi</option>
+                <option value="TU_BO_DI_TICH">Công trình Tu bổ di tích</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="dt-label">Hình thức Nhà tạm (Bảng 3.7 TT 36/2026)</label>
+              <select id="cCampType" class="form-control" onchange="calcTT36()">
+                <option value="THEO_TUYEN" selected>Công trình xây dựng theo tuyến (Đường, cầu dài, kênh...)</option>
+                <option value="CON_LAI">Các công trình còn lại (Dân dụng, điểm cố định)</option>
+              </select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div class="form-group">
+                <label class="dt-label">Thuế suất GTGT (VAT)</label>
+                <select id="cVatRate" class="form-control" onchange="calcTT36()">
+                  <option value="0.08" selected>8% (Đến hết 31/12/2026)</option>
+                  <option value="0.10">10% (Từ 01/01/2027)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="dt-label">Chi phí dự phòng (%)</label>
+                <input type="number" id="cContPct" class="form-control" value="5" step="0.5" min="0" max="20" oninput="calcTT36()">
+              </div>
+            </div>
+            <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:#1E293B;cursor:pointer;margin-top:4px;">
+              <input type="checkbox" id="cHighland" onchange="calcTT36()">
+              Công trình vùng núi, biên giới, hải đảo (×1,1 Chi phí chung — Mục 3.1.4)
+            </label>
+          </div>
+
+          <div>
+            <h3 style="margin:0 0 14px;font-size:17px;color:#0F172A;">Bảng Tổng hợp Chi phí Xây dựng (Chuẩn Bảng 3.8 TT 36/2026)</h3>
+            <table class="dt-table" style="margin:0;">
+              <thead>
+                <tr><th>STT</th><th>Khoản mục chi phí</th><th style="text-align:right;">Tỷ lệ / Cách tính</th><th style="text-align:right;">Giá trị (VNĐ)</th></tr>
+              </thead>
+              <tbody id="calcResultBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 3: 34 TỈNH/THÀNH & NHÂN CÔNG 11 NHÓM -->
+    <div class="dt-tool-pane" id="pane-provinces">
+      <div class="dt-panel-card" style="margin-bottom:20px;">
+        <h3 style="margin:0 0 14px;font-size:17px;">Tính nhanh Đơn giá Nhân công 11 nhóm (Phụ lục III — TT 37/2026/TT-BXD)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:16px;">
+          <div>
+            <label class="dt-label">Kỳ áp dụng Lương tối thiểu vùng</label>
+            <select id="wRegime" class="form-control" onchange="renderLaborTable()">
+              <option value="ND_293_2025" selected>Năm 2026 — NĐ 293/2025/NĐ-CP (5.31tr / 4.73tr / 4.14tr / 3.70tr)</option>
+              <option value="ND_399_2026">Từ 01/01/2027 — NĐ 399/2026/NĐ-CP (5.70tr / 5.08tr / 4.45tr / 4.04tr)</option>
+            </select>
+          </div>
+          <div>
+            <label class="dt-label">Chọn Vùng lương tối thiểu</label>
+            <select id="wZone" class="form-control" onchange="renderLaborTable()">
+              <option value="ZONE_1" selected>Vùng I</option>
+              <option value="ZONE_2">Vùng II</option>
+              <option value="ZONE_3">Vùng III</option>
+              <option value="ZONE_4">Vùng IV</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="dt-table" style="font-size:13px;">
+            <thead>
+              <tr>
+                <th>Nhóm</th>
+                <th>Mô tả nhóm nhân công xây dựng (TT 37/2026)</th>
+                <th style="text-align:right;">Bậc 3/7</th>
+                <th style="text-align:right;">Bậc 3.5/7</th>
+                <th style="text-align:right;">Bậc 4/7</th>
+                <th style="text-align:right;">Bậc 5/7</th>
+              </tr>
+            </thead>
+            <tbody id="laborTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dt-panel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <h3 style="margin:0;font-size:17px;">Danh mục đầy đủ 34 Tỉnh/Thành phố mới (Nghị quyết 202/2025/QH15)</h3>
+          <input type="text" id="provFilter" class="form-control" style="max-width:320px;" placeholder="Tìm tỉnh mới hoặc tỉnh cũ (VD: Bình Dương, Quảng Nam...)" oninput="renderProvinces34()">
+        </div>
+        <div style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid #E2E8F0;border-radius:6px;">
+          <table class="dt-table" style="margin:0;font-size:13px;">
+            <thead>
+              <tr><th>Mã</th><th>Tỉnh / Thành phố mới</th><th>Địa bàn sáp nhập từ</th><th>Miền</th><th>Vùng xăng dầu</th></tr>
+            </thead>
+            <tbody id="prov34Tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANE 4: CƯỚC VẬN CHUYỂN CHƯƠNG AM -->
+    <div class="dt-tool-pane" id="pane-transport">
+      <div class="dt-panel-card">
+        <h3 style="margin:0 0 14px;font-size:17px;">Tính nhanh Cước vận chuyển ô tô (Chương AM — TT 38/2026/TT-BXD)</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:18px;">
+          <div>
+            <label class="dt-label">Cự ly vận chuyển (km)</label>
+            <input type="number" id="trDist" class="form-control" value="12" step="0.5" min="0.5" oninput="calcTransport()">
+          </div>
+          <div>
+            <label class="dt-label">Loại đường vận chuyển</label>
+            <select id="trRoad" class="form-control" onchange="calcTransport()">
+              <option value="1.00">Loại 1 — BTN/BTXM bằng phẳng (×1.00)</option>
+              <option value="1.25" selected>Loại 2 — Mặt đường khá tốt (×1.25)</option>
+              <option value="1.55">Loại 3 — Cấp phối, đèo dốc nhẹ (×1.55)</option>
+              <option value="1.95">Loại 4 — Đường đất, công vụ đồi núi (×1.95)</option>
+              <option value="2.45">Loại 5 — Đường xấu, dốc &gt; 8% (×2.45)</option>
+            </select>
+          </div>
+          <div>
+            <label class="dt-label">Tải trọng ô tô tự đổ</label>
+            <select id="trTruck" class="form-control" onchange="calcTransport()">
+              <option value="3400">Ô tô tự đổ ≤ 7 tấn (3.400 đ/tấn.km nền)</option>
+              <option value="2850" selected>Ô tô tự đổ 10–12 tấn (2.850 đ/tấn.km nền)</option>
+              <option value="2450">Ô tô tự đổ &gt; 12 tấn (2.450 đ/tấn.km nền)</option>
+            </select>
+          </div>
+        </div>
+        <div id="trResult" class="dt-formula" style="font-size:15px;"></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let DT_DATA = null;
+
+  function fmtVnd(n) {
+    return Math.round(n).toLocaleString('vi-VN');
+  }
+
+  function activateToolTab(paneId) {
+    document.querySelectorAll('#toolTabs .dt-tool-tab').forEach(b => {
+      b.classList.toggle('active', b.dataset.pane === paneId);
+    });
+    document.querySelectorAll('.dt-tool-pane').forEach(p => {
+      p.classList.toggle('active', p.id === paneId);
+    });
+  }
+
+  document.querySelectorAll('#toolTabs .dt-tool-tab').forEach(btn => {
+    btn.addEventListener('click', () => activateToolTab(btn.dataset.pane));
+  });
+
+  function checkHashTab() {
+    const h = window.location.hash;
+    if (h === '#tab-calc') activateToolTab('pane-calc');
+    else if (h === '#tab-provinces') activateToolTab('pane-provinces');
+    else if (h === '#tab-transport') activateToolTab('pane-transport');
+  }
+
+  function interpolatePoints(points, valBillion) {
+    if (!points || !points.length) return 0;
+    const over = points.filter(p => p[0] > 1000);
+    const std = points.filter(p => p[0] <= 1000);
+    if (valBillion > 1000 && over.length) return over[0][1];
+    if (valBillion <= std[0][0]) return std[0][1];
+    if (valBillion >= std[std.length - 1][0]) return std[std.length - 1][1];
+    for (let i = 0; i < std.length - 1; i++) {
+      const [x1, y1] = std[i], [x2, y2] = std[i + 1];
+      if (valBillion >= x1 && valBillion <= x2) {
+        return y1 + (y2 - y1) * (valBillion - x1) / (x2 - x1);
+      }
+    }
+    return std[0][1];
+  }
+
+  function renderNorms() {
+    if (!DT_DATA) return;
+    const q = (document.getElementById('normQuery').value || '').trim().toLowerCase();
+    const ch = document.getElementById('normChapter').value;
+    const list = DT_DATA.norms.filter(n => {
+      if (ch && n.chuong !== ch) return false;
+      if (q && !(n.ma_hieu.toLowerCase().includes(q) || n.ten_cong_tac.toLowerCase().includes(q))) return false;
+      return true;
+    });
+    document.getElementById('normSummary').innerHTML = `Tìm thấy <strong>${list.length}</strong> / ${DT_DATA.norms.length} công tác định mức (Thông tư 38/2026/TT-BXD). Bấm vào từng dòng để xem bảng phân tích hao phí VL – NC – Máy.`;
+    const container = document.getElementById('normList');
+    if (!list.length) {
+      container.innerHTML = '<div style="padding:24px;text-align:center;color:#64748B;">Không có mã định mức nào khớp với từ khóa tìm kiếm.</div>';
+      return;
+    }
+    container.innerHTML = list.map((n, idx) => {
+      const hpRows = (n.hao_phi || []).map(h => `
+        <tr>
+          <td><span class="dt-hp-tag dt-hp-${(h.loai||'').toLowerCase()}">${h.loai}</span></td>
+          <td class="mono">${h.ma}</td>
+          <td>${h.ten}</td>
+          <td>${h.dv}</td>
+          <td class="mono" style="text-align:right;font-weight:600;">${h.dm}</td>
+        </tr>
+      `).join('');
+      return `
+        <details class="dt-norm-item" ${idx === 0 && q ? 'open' : ''}>
+          <summary>
+            <span class="dt-norm-code">${n.ma_hieu}</span>
+            <span class="dt-norm-name">${n.ten_cong_tac}</span>
+            <span class="dt-norm-unit">ĐVT: <strong>${n.don_vi_tinh}</strong></span>
+          </summary>
+          <div class="dt-norm-detail">
+            <table class="dt-table" style="margin:0;font-size:12.5px;">
+              <thead><tr><th style="width:70px;">Nhóm</th><th style="width:120px;">Mã vật tư</th><th>Tên vật liệu / Nhân công / Máy thi công</th><th style="width:80px;">ĐVT</th><th style="width:110px;text-align:right;">Định mức</th></tr></thead>
+              <tbody>${hpRows || '<tr><td colspan="5" style="color:#64748B;">Chưa có bảng hao phí chi tiết.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </details>
+      `;
+    }).join('');
+  }
+
+  function calcTT36() {
+    if (!DT_DATA) return;
+    const tBillion = Math.max(0.01, parseFloat(document.getElementById('cDirectBillion').value) || 0);
+    const T = tBillion * 1e9;
+    const pType = document.getElementById('cProjType').value;
+    const campKey = document.getElementById('cCampType').value;
+    const vatRate = parseFloat(document.getElementById('cVatRate').value) || 0.08;
+    const contPct = Math.max(0, parseFloat(document.getElementById('cContPct').value) || 0);
+    const highland = document.getElementById('cHighland').checked;
+
+    const ptsC = DT_DATA.bang_33[pType] || DT_DATA.bang_33['GIAO_THONG'];
+    let cPct = interpolatePoints(ptsC, tBillion);
+    if (highland) cPct = cPct * 1.1;
+
+    const r35 = DT_DATA.bang_35_36[pType] || { tt: 2.0, tl: 6.0 };
+    const ttPct = r35.tt;
+    const tlPct = r35.tl;
+
+    const C = Math.round(T * cPct / 100);
+    const TT = Math.round(T * ttPct / 100);
+    const GT = C + TT;
+    const TL = Math.round((T + GT) * tlPct / 100);
+    const G_XDTT = T + GT + TL;
+    const GTGT = Math.round(G_XDTT * vatRate);
+    const G_XDST = G_XDTT + GTGT;
+
+    const ptsLT = DT_DATA.bang_37[campKey] || [[15, 2.2], [100, 2.0], [500, 1.9], [1000, 1.8], [1001, 1.7]];
+    const ltPct = interpolatePoints(ptsLT, G_XDTT / 1e9);
+    const LT_TT = Math.round(G_XDTT * ltPct / 100);
+    const LT_VAT = Math.round(LT_TT * vatRate);
+    const LT = LT_TT + LT_VAT;
+
+    const G_XD = G_XDST + LT;
+    const DP = Math.round(G_XD * contPct / 100);
+    const TOTAL = G_XD + DP;
+
+    document.getElementById('calcResultBody').innerHTML = `
+      <tr><td><strong>I</strong></td><td><strong>Chi phí trực tiếp (T = VL + NC + M)</strong></td><td style="text-align:right;" class="mono">Đầu vào</td><td style="text-align:right;" class="mono"><strong>${fmtVnd(T)}</strong></td></tr>
+      <tr><td><strong>II</strong></td><td><strong>Chi phí gián tiếp (GT = C + TT)</strong></td><td style="text-align:right;" class="mono">C + TT</td><td style="text-align:right;" class="mono"><strong>${fmtVnd(GT)}</strong></td></tr>
+      <tr><td>II.1</td><td>Chi phí chung (C) — nội suy Bảng 3.3${highland ? ' × 1,1' : ''}</td><td style="text-align:right;" class="mono">${cPct.toFixed(4)}%</td><td style="text-align:right;" class="mono">${fmtVnd(C)}</td></tr>
+      <tr><td>II.2</td><td>Chi phí không xác định KL từ thiết kế (TT — Bảng 3.5)</td><td style="text-align:right;" class="mono">${ttPct.toFixed(2)}%</td><td style="text-align:right;" class="mono">${fmtVnd(TT)}</td></tr>
+      <tr><td><strong>III</strong></td><td><strong>Thu nhập chịu thuế tính trước (TL — Bảng 3.6)</strong></td><td style="text-align:right;" class="mono">${tlPct.toFixed(2)}% × (T+GT)</td><td style="text-align:right;" class="mono"><strong>${fmtVnd(TL)}</strong></td></tr>
+      <tr style="background:#F1F5F9;"><td></td><td><strong>Chi phí xây dựng trước thuế công trình chính (G<sub>XDTT</sub>)</strong></td><td style="text-align:right;" class="mono">T + GT + TL</td><td style="text-align:right;" class="mono"><strong>${fmtVnd(G_XDTT)}</strong></td></tr>
+      <tr><td><strong>IV</strong></td><td>Thuế GTGT phần công trình chính (VAT)</td><td style="text-align:right;" class="mono">${(vatRate*100).toFixed(0)}% × G<sub>XDTT</sub></td><td style="text-align:right;" class="mono">${fmtVnd(GTGT)}</td></tr>
+      <tr><td></td><td>Chi phí xây dựng sau thuế công trình chính (G<sub>XDST</sub>)</td><td style="text-align:right;" class="mono">G<sub>XDTT</sub> + VAT</td><td style="text-align:right;" class="mono">${fmtVnd(G_XDST)}</td></tr>
+      <tr><td><strong>V</strong></td><td><strong>Chi phí Nhà tạm (LT — tách riêng theo Bảng 3.7 &amp; 3.8)</strong></td><td style="text-align:right;" class="mono">${ltPct.toFixed(4)}% × (1+VAT)</td><td style="text-align:right;" class="mono"><strong>${fmtVnd(LT)}</strong></td></tr>
+      <tr style="background:#EFF6FF;"><td><strong>G<sub>XD</sub></strong></td><td><strong>TỔNG CHI PHÍ XÂY DỰNG SAU THUẾ</strong></td><td style="text-align:right;" class="mono">G<sub>XDST</sub> + LT</td><td style="text-align:right;color:#1D4ED8;" class="mono"><strong>${fmtVnd(G_XD)}</strong></td></tr>
+      <tr><td>VI</td><td>Chi phí dự phòng (DP)</td><td style="text-align:right;" class="mono">${contPct.toFixed(1)}% × G<sub>XD</sub></td><td style="text-align:right;" class="mono">${fmtVnd(DP)}</td></tr>
+      <tr style="background:#0F2940;color:#FFFFFF;"><td><strong>TỔNG</strong></td><td><strong>TỔNG DỰ TOÁN XÂY DỰNG CÔNG TRÌNH</strong></td><td style="text-align:right;" class="mono">G<sub>XD</sub> + DP</td><td style="text-align:right;font-size:15px;" class="mono"><strong>${fmtVnd(TOTAL)} đ</strong></td></tr>
+    `;
+  }
+
+  function renderLaborTable() {
+    if (!DT_DATA) return;
+    const regKey = document.getElementById('wRegime').value;
+    const zKey = document.getElementById('wZone').value;
+    const reg = DT_DATA.wage_regimes[regKey];
+    const minWage = reg.zones[zKey].min_wage_vnd;
+    const baseG135 = (minWage * 1.32) / 26;
+    const grades = DT_DATA.labor_grades;
+    document.getElementById('laborTbody').innerHTML = DT_DATA.labor_groups.map(g => {
+      const r30 = Math.round(baseG135 * g.hs * grades['3/7']);
+      const r35 = Math.round(baseG135 * g.hs * grades['3.5/7']);
+      const r40 = Math.round(baseG135 * g.hs * grades['4/7']);
+      const r50 = Math.round(baseG135 * g.hs * grades['5/7']);
+      return `<tr>
+        <td><strong>Nhóm ${g.nhom}</strong></td>
+        <td>${g.ten}</td>
+        <td class="mono" style="text-align:right;">${fmtVnd(r30)} đ</td>
+        <td class="mono" style="text-align:right;font-weight:700;color:#1D4ED8;">${fmtVnd(r35)} đ</td>
+        <td class="mono" style="text-align:right;">${fmtVnd(r40)} đ</td>
+        <td class="mono" style="text-align:right;">${fmtVnd(r50)} đ</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderProvinces34() {
+    if (!DT_DATA) return;
+    const q = (document.getElementById('provFilter').value || '').trim().toLowerCase();
+    const list = DT_DATA.provinces_34.filter(p =>
+      !q || p.code.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || p.merged_from.toLowerCase().includes(q)
+    );
+    document.getElementById('prov34Tbody').innerHTML = list.map(p => `
+      <tr>
+        <td class="mono"><strong>${p.code}</strong></td>
+        <td><strong>${p.name}</strong></td>
+        <td>${p.merged_from}</td>
+        <td>${p.region}</td>
+        <td>${p.fuel_zone === 'Vung_2' ? 'Vùng 2 (+2%)' : 'Vùng 1'}</td>
+      </tr>
+    `).join('');
+  }
+
+  function calcTransport() {
+    const dist = Math.max(0.1, parseFloat(document.getElementById('trDist').value) || 0);
+    const rFactor = parseFloat(document.getElementById('trRoad').value) || 1.25;
+    const baseRate = parseFloat(document.getElementById('trTruck').value) || 2850;
+    let effKm = 0;
+    if (dist <= 1) effKm = dist * 1.45;
+    else if (dist <= 10) effKm = 1.45 + (dist - 1) * 1.0;
+    else effKm = 1.45 + 9.0 + (dist - 10) * 0.85;
+    const costPerTon = Math.round(effKm * baseRate * rFactor);
+    document.getElementById('trResult').innerHTML = `
+      <div>Cự ly quy đổi (1km đầu ×1,45; km 2–10 ×1,00; &gt;10km ×0,85): <strong>${effKm.toFixed(2)} km</strong></div>
+      <div style="margin-top:6px;">Đơn giá cước vận chuyển (Chương AM — TT 38/2026): <strong style="font-size:20px;color:#0F2940;">${fmtVnd(costPerTon)} VNĐ / tấn</strong></div>
+      <div style="margin-top:4px;font-size:12.5px;color:#475569;">Công thức: ${effKm.toFixed(2)} km × ${fmtVnd(baseRate)} đ/tấn.km × hệ số loại đường ${rFactor.toFixed(2)}</div>
+    `;
+  }
+
+  fetch('/api/du-toan/dataset')
+    .then(r => r.json())
+    .then(data => {
+      DT_DATA = data;
+      renderNorms();
+      calcTT36();
+      renderLaborTable();
+      renderProvinces34();
+      calcTransport();
+      checkHashTab();
+    });
+  window.addEventListener('hashchange', checkHashTab);
+</script>
+{% endblock %}

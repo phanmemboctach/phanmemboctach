@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} — Dự toán 2026 | QS BRIDGE &amp; ROAD AUTOMATION{% endblock %}
+{% block meta_description %}{{ article.excerpt }}{% endblock %}
+
+{% block content %}
+<section class="dt-cat-banner" style="text-align:left;">
+  <div class="container">
+    <div class="dt-breadcrumb" style="justify-content:flex-start;">
+      <a href="/">Trang chủ</a> <span>/</span>
+      <a href="/du-toan">Dự toán</a> <span>/</span>
+      <a href="/du-toan/nhom/{{ category.slug }}">{{ category.name }}</a>
+    </div>
+    <div class="dt-article-header-meta">
+      <span class="dt-pill-badge">{{ article.badge }}</span>
+      <span>Cập nhật: {{ article.date_iso }}</span>
+      <span>·</span>
+      <span>{{ article.read_time }}</span>
+    </div>
+    <h1 class="dt-article-h1">{{ article.title }}</h1>
+  </div>
+</section>
+
+<section class="section" style="background:#FFFFFF;padding:38px 0 64px;">
+  <div class="container">
+    <div class="dt-archive-layout">
+      <!-- ARTICLE CONTENT -->
+      <article class="dt-prose">
+        {{ article.content_html | safe }}
+
+        <div class="dt-article-cta">
+          <div>
+            <strong>Áp dụng tự động vào hồ sơ dự toán thực tế của anh?</strong>
+            <p style="margin:4px 0 0;font-size:13.5px;color:#475569;">
+              QS BRIDGE &amp; ROAD AUTOMATION đã tích hợp sẵn bộ CSDL 34 Tỉnh/Thành, Thông tư 36/37/38/2026/TT-BXD và xuất Excel công thức sống.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a href="/tra-dinh-muc" class="btn btn-outline btn-sm">Tra định mức online</a>
+            <a href="/download" class="btn btn-primary btn-sm">Tải phần mềm</a>
+          </div>
+        </div>
+
+        {% if related_articles %}
+        <div class="dt-related-wrap">
+          <h3>Bài viết cùng chuyên mục</h3>
+          <div class="dt-related-grid">
+            {% for rel in related_articles %}
+            <a href="/du-toan/bai-viet/{{ rel.slug }}" class="dt-related-card">
+              <div class="dt-related-date">{{ rel.day }} {{ rel.month }} · {{ rel.badge }}</div>
+              <div class="dt-related-title">{{ rel.title }}</div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </article>
+
+      <!-- SIDEBAR -->
+      <aside class="dt-sidebar">
+        <div class="dt-side-box">
+          <div class="dt-side-title">TÌM KIẾM</div>
+          <form action="/du-toan/tim-kiem" method="get" class="dt-search-form">
+            <input type="text" name="q" placeholder="Search...">
+            <button type="submit" aria-label="Tìm kiếm">🔍</button>
+          </form>
+        </div>
+
+        <div class="dt-side-box">
+          <div class="dt-side-title">DANH MỤC TÀI LIỆU</div>
+          <ul class="dt-cat-side-list">
+            {% for cat in categories %}
+            <li>
+              <a href="/du-toan/nhom/{{ cat.slug }}" class="{{ 'active' if category.slug == cat.slug else '' }}">
+                <span>{{ cat.name }}</span>
+                <span class="dt-side-cnt">{{ cat.count }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        <div class="dt-side-box">
+          <div class="dt-side-title">BÀI VIẾT MỚI</div>
+          <ul class="dt-recent-list">
+            {% for r in recent_articles %}
+            <li>
+              <a href="/du-toan/bai-viet/{{ r.slug }}">
+                <span class="dt-recent-date">{{ r.day }}/{{ r.month }}</span>
+                <span class="dt-recent-title">{{ r.title }}</span>
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}
