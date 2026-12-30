@@ -1893,7 +1893,23 @@ class PlatformApp:
             db.flush()
             write_audit_log(db, "SUPPORT_TICKET_CREATED", user.id if user else None, email, "ticket", t.id, "SUCCESS", _client_ip(request))
             tid = t.id
+            admin_email = self._get_owner_admin_email(db)
             db.commit()
+        if admin_email:
+            try:
+                admin_portal_url = f"{self.settings.public_base_url.rstrip('/')}/admin"
+                await self.email.send_admin_support_ticket_alert(
+                    admin_email=admin_email,
+                    ticket_id=tid,
+                    requester_name=name,
+                    requester_email=email,
+                    category=category,
+                    subject=subject,
+                    message=message,
+                    admin_portal_url=admin_portal_url,
+                )
+            except Exception as exc:
+                logger.warning("Failed to send support ticket alert email to admin: %s", exc)
         return web.json_response({"ok": True, "ticket_id": tid, "message": "Đã gửi yêu cầu hỗ trợ tới đội ngũ kỹ thuật."}, status=201)
 
     # =========================================================================

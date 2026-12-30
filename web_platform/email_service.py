@@ -359,3 +359,61 @@ class EmailService:
         )
         text = f"Chào bạn,\n\nMã xác nhận đăng ký tài khoản QS Bridge & Road của bạn là: {otp_code}\nMã có hiệu lực trong 10 phút."
         return await self.send_email(to_email, "Mã xác nhận đăng ký tài khoản QS Bridge & Road", html, text, "REGISTER_OTP")
+
+    async def send_admin_support_ticket_alert(
+        self,
+        admin_email: str,
+        ticket_id: str,
+        requester_name: str,
+        requester_email: str,
+        category: str,
+        subject: str,
+        message: str,
+        admin_portal_url: str,
+    ) -> Dict[str, str]:
+        import html as _html
+
+        cat_map = {
+            "INSTALL": "Cài đặt phần mềm",
+            "ACCOUNT": "Tài khoản & Đăng nhập",
+            "TECHNICAL": "Kỹ thuật & Sử dụng",
+            "LICENSE": "Bản quyền & Gia hạn",
+            "OTHER": "Khác",
+        }
+        cat_label = cat_map.get(category.upper(), category)
+        e_name = _html.escape(requester_name)
+        e_email = _html.escape(requester_email)
+        e_cat = _html.escape(cat_label)
+        e_subj = _html.escape(subject)
+        e_msg = _html.escape(message).replace("\n", "<br>")
+
+        html_body = (
+            f"<p>Xin chào <b>Chủ sở hữu</b>,</p>"
+            f"<p>Có một <b>yêu cầu hỗ trợ mới</b> vừa được người dùng gửi từ website <b>QS BRIDGE &amp; ROAD AUTOMATION</b>:</p>"
+            f"<table style='width:100%;border-collapse:collapse;font-size:13.5px;margin:12px 0;'>"
+            f"<tr><td style='padding:7px 10px;border:1px solid #E2E8F0;background:#F8FAFC;width:150px;'><b>Người gửi</b></td><td style='padding:7px 10px;border:1px solid #E2E8F0;'><b>{e_name}</b></td></tr>"
+            f"<tr><td style='padding:7px 10px;border:1px solid #E2E8F0;background:#F8FAFC;'><b>Email liên hệ</b></td><td style='padding:7px 10px;border:1px solid #E2E8F0;'><a href='mailto:{e_email}'>{e_email}</a></td></tr>"
+            f"<tr><td style='padding:7px 10px;border:1px solid #E2E8F0;background:#F8FAFC;'><b>Nhóm vấn đề</b></td><td style='padding:7px 10px;border:1px solid #E2E8F0;'>{e_cat}</td></tr>"
+            f"<tr><td style='padding:7px 10px;border:1px solid #E2E8F0;background:#F8FAFC;'><b>Tiêu đề</b></td><td style='padding:7px 10px;border:1px solid #E2E8F0;'><b>{e_subj}</b></td></tr>"
+            f"<tr><td style='padding:7px 10px;border:1px solid #E2E8F0;background:#F8FAFC;vertical-align:top;'><b>Nội dung</b></td><td style='padding:7px 10px;border:1px solid #E2E8F0;line-height:1.55;'>{e_msg}</td></tr>"
+            f"</table>"
+            f"<p style='margin:16px 0;'>"
+            f"<a href='{admin_portal_url}' style='background:#1D4ED8;color:#FFFFFF;padding:10px 18px;text-decoration:none;font-weight:700;border-radius:6px;display:inline-block;margin-right:10px;'>Mở trang Quản trị để phản hồi</a>"
+            f"<a href='mailto:{e_email}?subject=Re:%20{e_subj}' style='background:#0F766E;color:#FFFFFF;padding:10px 18px;text-decoration:none;font-weight:700;border-radius:6px;display:inline-block;'>Trả lời trực tiếp qua Gmail</a>"
+            f"</p>"
+            f"<p style='font-size:12px;color:#64748B;'>Mã yêu cầu: #{_html.escape(ticket_id[:8])}</p>"
+        )
+        text_body = (
+            f"Yêu cầu hỗ trợ mới từ {requester_name} ({requester_email})\n"
+            f"Nhóm vấn đề: {cat_label}\n"
+            f"Tiêu đề: {subject}\n"
+            f"Nội dung:\n{message}\n\n"
+            f"Mở trang quản trị để phản hồi: {admin_portal_url}"
+        )
+        return await self.send_email(
+            admin_email,
+            f"[Hỗ trợ - {cat_label}] {subject} — {requester_name}",
+            html_body,
+            text_body,
+            "ADMIN_SUPPORT_TICKET",
+        )
