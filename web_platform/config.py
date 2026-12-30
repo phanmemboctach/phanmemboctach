@@ -63,11 +63,11 @@ class Settings:
     ci_api_token: str = field(default_factory=lambda: os.environ.get("CI_API_TOKEN", ""))
 
     # Token & Security policies
-    jwt_access_ttl_minutes: int = field(default_factory=lambda: int(os.environ.get("JWT_ACCESS_TTL_MIN", "30")))
-    jwt_refresh_ttl_days: int = field(default_factory=lambda: int(os.environ.get("JWT_REFRESH_TTL_DAYS", "30")))
+    jwt_access_ttl_minutes: int = field(default_factory=lambda: int(os.environ.get("JWT_ACCESS_TTL_MIN", "720")))
+    jwt_refresh_ttl_days: int = field(default_factory=lambda: int(os.environ.get("JWT_REFRESH_TTL_DAYS", "90")))
     email_verify_ttl_hours: int = field(default_factory=lambda: int(os.environ.get("EMAIL_VERIFY_TTL_HOURS", "24")))
     password_reset_ttl_minutes: int = field(default_factory=lambda: int(os.environ.get("PASSWORD_RESET_TTL_MIN", "60")))
-    signed_download_ttl_seconds: int = field(default_factory=lambda: int(os.environ.get("SIGNED_DOWNLOAD_TTL_SEC", "300")))
+    signed_download_ttl_seconds: int = field(default_factory=lambda: int(os.environ.get("SIGNED_DOWNLOAD_TTL_SEC", "7200")))
     default_max_devices: int = field(default_factory=lambda: int(os.environ.get("DEFAULT_MAX_DEVICES", "2")))
     cookie_secure: bool = field(default_factory=lambda: _env_bool("COOKIE_SECURE", False))
 
