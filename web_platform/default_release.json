@@ -1,13 +1,14 @@
 {
-  "version": "15.0.10",
-  "build_number": "20261230.0832",
-  "filename": "QS_Bridge_Road_Automation.zip",
-  "download_url": "https://github.com/phanmemboctach/phanmemboctach/releases/download/v15.0.10/QS_Bridge_Road_Automation.zip",
-  "file_size_bytes": 1099255205,
-  "sha256_hex": "d199da53abf29924c3d147c54f65a817cb2770ddcc2e635d898d1d2620b5f667",
+  "version": "15.1.0",
+  "build_number": "20261230.0926",
+  "filename": "QS_Bridge_Road_Setup.exe",
+  "file_type": "SETUP_EXE",
+  "download_url": "https://github.com/phanmemboctach/phanmemboctach/releases/download/v15.1.0/QS_Bridge_Road_Setup.exe",
+  "file_size_bytes": 1017640034,
+  "sha256_hex": "768ed472797a2bdccfe15d5d8eb91f9eeed8b6e655102ed395934fcf83da7681",
   "os_support": "Windows 10 / 11 (64-bit)",
   "system_requirements": "Windows 10/11 64-bit, RAM >= 8GB, Ổ cứng trống >= 2GB",
-  "new_features": "- Bóc tách trắc ngang PDF/CAD đa dự án, tính toán phản ứng tức thì & xuất Excel 100% công thức sống.\n- Phân hệ Dự toán 34 Tỉnh/Thành mới theo Thông tư 36, 37, 38/2026/TT-BXD.\n- Phân hệ Tiến độ Thi công chuẩn MS Project / GXD & Mô hình BIM 3D / 4D.\n- Đăng nhập đồng bộ bằng Email chính chủ & Auto-Update bảo toàn 100% dữ liệu dự án.",
-  "improvements": "- Tối ưu giao diện kỹ thuật toàn màn hình và tốc độ xử lý trắc ngang.",
-  "bug_fixes": "- Khắc phục lỗi hiển thị hộp thoại đăng nhập, bỏ tài khoản nội bộ cũ vnc/123."
+  "new_features": "Phát hành bộ cài đặt 1 file duy nhất QS_Bridge_Road_Setup.exe (tự tạo biểu tượng Desktop & Start Menu, hỗ trợ gỡ cài đặt chuẩn Windows tách riêng dữ liệu người dùng); kích hoạt Delta Update siêu nhẹ chỉ tải phần thay đổi kèm Rollback tự động; bỏ bước chờ Admin duyệt lại khi cập nhật phiên bản mới (chỉ duyệt 1 lần khi đăng ký tài khoản); nâng cấp tùy chọn Duy trì đăng nhập bảo vệ token bằng Windows DPAPI.",
+  "improvements": "Đóng gói 1 file cài đặt duy nhất QS_Bridge_Road_Setup.exe (tự tạo icon Desktop & Start Menu, hỗ trợ gỡ cài đặt) và cập nhật Delta Update siêu nhanh.",
+  "bug_fixes": "Tự động duy trì đăng nhập an toàn (Windows DPAPI), không cần chờ duyệt lại khi cập nhật phiên bản mới."
 }

@@ -1413,7 +1413,12 @@ class PlatformApp:
             )
             if not rel or not rel.files:
                 return _json_error("Phiên bản không tồn tại hoặc chưa được phát hành chính thức.", 404, "RELEASE_NOT_FOUND")
-            rfile = rel.files[0]
+            # Web download ưu tiên bộ cài 1 file SETUP_EXE, sau đó tới PORTABLE_ZIP (không trả gói DELTA_ZIP cho người cài mới)
+            rfile = (
+                next((f for f in rel.files if (f.file_type or "").upper() == "SETUP_EXE"), None)
+                or next((f for f in rel.files if (f.file_type or "").upper() == "PORTABLE_ZIP"), None)
+                or rel.files[0]
+            )
             signed_tok = create_signed_download_token(self.settings, user.id, rel.id, rfile.id, source=source)
             dl_url = f"{self.settings.public_base_url}/api/downloads/file/{signed_tok}"
             return web.json_response({
@@ -1522,7 +1527,9 @@ class PlatformApp:
             auto_upd_on = bool(self._get_setting(db, "auto_update_enabled", True))
             global_min_ver = str(self._get_setting(db, "min_required_version", "") or "").strip()
             check_interval_h = int(self._get_setting(db, "auto_update_check_interval_hours", 12) or 12)
-            require_approval = bool(self._get_setting(db, "require_update_approval", True))
+            # Chỉ yêu cầu Admin phê duyệt khi đăng ký & tải phần mềm lần đầu;
+            # người dùng đã được duyệt được tự động cập nhật phiên bản mới ngay (không phải chờ duyệt lại).
+            require_approval = bool(self._get_setting(db, "require_update_approval", False))
 
             if not auto_upd_on or not latest or not latest.files:
                 return web.json_response({
@@ -1555,11 +1562,21 @@ class PlatformApp:
                     upd_req_status = existing_req.status
                     upd_req_id = existing_req.id
 
-            rfile = latest.files[0]
+            # Chọn file đầy đủ (ưu tiên PORTABLE_ZIP hoặc SETUP_EXE) và file Delta Update (DELTA_ZIP) nếu có
+            delta_file = next((f for f in latest.files if (f.file_type or "").upper() == "DELTA_ZIP"), None)
+            portable_file = next((f for f in latest.files if (f.file_type or "").upper() == "PORTABLE_ZIP"), None)
+            setup_file = next((f for f in latest.files if (f.file_type or "").upper() == "SETUP_EXE"), None)
+            rfile = portable_file or setup_file or latest.files[0]
+
             can_download_now = has_update and (upd_req_status == "APPROVED")
             signed_tok = (
                 create_signed_download_token(self.settings, user.id, latest.id, rfile.id, source="DESKTOP_UPDATER")
                 if can_download_now
+                else None
+            )
+            delta_tok = (
+                create_signed_download_token(self.settings, user.id, latest.id, delta_file.id, source="DESKTOP_DELTA_UPDATER")
+                if (can_download_now and delta_file is not None)
                 else None
             )
             return web.json_response({
@@ -1578,6 +1595,12 @@ class PlatformApp:
                 "filename": rfile.filename,
                 "file_size_bytes": rfile.file_size_bytes,
                 "sha256_hex": rfile.sha256_hex,
+                "file_type": rfile.file_type,
+                "delta_available": bool(delta_tok and delta_file),
+                "delta_download_url": f"{self.settings.public_base_url}/api/downloads/file/{delta_tok}" if delta_tok else None,
+                "delta_filename": delta_file.filename if delta_file else None,
+                "delta_file_size_bytes": delta_file.file_size_bytes if delta_file else 0,
+                "delta_sha256_hex": delta_file.sha256_hex if delta_file else None,
                 "is_signed": rfile.is_signed,
                 "notes": self._serialize_release(latest)["notes"],
                 "unread_notifications": unread_cnt,
