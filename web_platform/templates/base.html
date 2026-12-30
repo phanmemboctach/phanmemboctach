@@ -10,21 +10,50 @@
   <meta name="description" content="{% block meta_description %}Phần mềm bóc tách khối lượng cầu đường chuyên nghiệp (phanmemboctach): đọc trắc ngang PDF/CAD, BIM 3D, BOQ, Dự toán 34 tỉnh Thông tư 36/37/38/2026/TT-BXD và Tiến độ thi công 4D.{% endblock %}">
   <meta name="keywords" content="phanmemboctach, phần mềm bóc tách khối lượng, QS cầu đường, bóc tách trắc ngang PDF, dự toán 2026, BIM 3D cầu đường, QS Bridge and Road Automation">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="QS BRIDGE & ROAD AUTOMATION (phanmemboctach)">
-  <meta property="og:title" content="QS BRIDGE & ROAD AUTOMATION — Phần mềm Bóc tách Khối lượng Cầu Đường">
+  <meta property="og:site_name" content="QS Bridge &amp; Road — PhanMemBocTach">
+  <meta property="og:title" content="QS BRIDGE &amp; ROAD AUTOMATION — Phần mềm Bóc tách Khối lượng Cầu Đường">
   <meta property="og:description" content="Tự động bóc tách trắc ngang PDF/CAD, BIM 3D cầu đường, xuất Excel công thức sống, Dự toán 34 Tỉnh/Thành TT 36/37/38/2026 và Tiến độ 4D.">
-  <meta property="og:image" content="/static/images/screen_bim_3d.png">
-  <link rel="icon" type="image/png" href="/static/images/logo_qs.png">
-  <link rel="stylesheet" href="/static/css/site.css?v=20261228_dutoan">
+  <meta property="og:image" content="{{ base_url }}/static/images/screen_bim_3d.png">
+  <link rel="shortcut icon" href="/favicon.ico">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="/static/images/favicon-48x48.png" sizes="48x48">
+  <link rel="icon" type="image/png" href="/static/images/favicon-96x96.png" sizes="96x96">
+  <link rel="icon" type="image/png" href="/static/images/favicon-192x192.png" sizes="192x192">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta name="theme-color" content="#0B3B49">
+  <link rel="stylesheet" href="/static/css/site.css?v=20261230_favicon">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "QS BRIDGE & ROAD AUTOMATION",
-    "alternateName": "PhanMemBocTach",
-    "operatingSystem": "Windows 10, Windows 11 (64-bit)",
-    "applicationCategory": "BusinessApplication",
-    "description": "Phần mềm bóc tách khối lượng, lập BOQ, dự toán xây dựng 34 tỉnh Thông tư 36/37/38/2026/TT-BXD và tiến độ 4D cho công trình cầu đường."
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "QS Bridge & Road — PhanMemBocTach",
+        "alternateName": ["PhanMemBocTach", "QS BRIDGE & ROAD AUTOMATION"],
+        "url": "{{ base_url }}/"
+      },
+      {
+        "@type": "Organization",
+        "name": "QS BRIDGE & ROAD AUTOMATION",
+        "url": "{{ base_url }}/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "{{ base_url }}/static/images/favicon-192x192.png",
+          "width": 192,
+          "height": 192
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "QS BRIDGE & ROAD AUTOMATION",
+        "alternateName": "PhanMemBocTach",
+        "operatingSystem": "Windows 10, Windows 11 (64-bit)",
+        "applicationCategory": "BusinessApplication",
+        "image": "{{ base_url }}/static/images/favicon-192x192.png",
+        "description": "Phần mềm bóc tách khối lượng, lập BOQ, dự toán xây dựng 34 tỉnh Thông tư 36/37/38/2026/TT-BXD và tiến độ 4D cho công trình cầu đường."
+      }
+    ]
   }
   </script>
   {% block head %}{% endblock %}

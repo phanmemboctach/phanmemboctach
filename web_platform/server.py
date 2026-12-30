@@ -334,6 +334,8 @@ class PlatformApp:
         body = (
             "User-agent: *\n"
             "Allow: /\n"
+            "Allow: /favicon.ico\n"
+            "Allow: /static/\n"
             "Allow: /features\n"
             "Allow: /du-toan\n"
             "Allow: /tra-dinh-muc\n"
@@ -346,6 +348,45 @@ class PlatformApp:
             f"Sitemap: {base}/sitemap.xml\n"
         )
         return web.Response(text=body, content_type="text/plain")
+
+    async def page_favicon_ico(self, request: web.Request) -> web.StreamResponse:
+        img_dir = BASE_DIR / "static" / "images"
+        ico_path = img_dir / "favicon.ico"
+        if ico_path.is_file():
+            return web.FileResponse(
+                ico_path,
+                headers={"Content-Type": "image/x-icon", "Cache-Control": "public, max-age=86400"},
+            )
+        return web.FileResponse(img_dir / "logo_qs.png")
+
+    async def page_apple_touch_icon(self, request: web.Request) -> web.StreamResponse:
+        img_dir = BASE_DIR / "static" / "images"
+        p = img_dir / "apple-touch-icon.png"
+        if p.is_file():
+            return web.FileResponse(
+                p,
+                headers={"Content-Type": "image/png", "Cache-Control": "public, max-age=86400"},
+            )
+        return web.FileResponse(img_dir / "logo_qs.png")
+
+    async def page_site_webmanifest(self, request: web.Request) -> web.Response:
+        manifest = {
+            "name": "QS BRIDGE & ROAD AUTOMATION",
+            "short_name": "PhanMemBocTach",
+            "icons": [
+                {"src": "/static/images/favicon-48x48.png", "sizes": "48x48", "type": "image/png"},
+                {"src": "/static/images/favicon-96x96.png", "sizes": "96x96", "type": "image/png"},
+                {"src": "/static/images/favicon-192x192.png", "sizes": "192x192", "type": "image/png"},
+            ],
+            "theme_color": "#0B3B49",
+            "background_color": "#0B3B49",
+            "display": "standalone",
+        }
+        return web.json_response(
+            manifest,
+            content_type="application/manifest+json",
+            headers={"Cache-Control": "public, max-age=86400"},
+        )
 
     async def page_sitemap_xml(self, request: web.Request) -> web.Response:
         base = self.settings.public_base_url.rstrip("/")
@@ -2702,6 +2743,9 @@ class PlatformApp:
         app.router.add_get("/admin", self.page_admin)
         app.router.add_get("/robots.txt", self.page_robots_txt)
         app.router.add_get("/sitemap.xml", self.page_sitemap_xml)
+        app.router.add_get("/favicon.ico", self.page_favicon_ico)
+        app.router.add_get("/apple-touch-icon.png", self.page_apple_touch_icon)
+        app.router.add_get("/site.webmanifest", self.page_site_webmanifest)
         app.router.add_get("/admin-setup", self.page_admin_setup)
         app.router.add_get("/admin/email-action", self.page_admin_email_action)
 
